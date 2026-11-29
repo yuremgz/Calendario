@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>24 días para ti 💕</title>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rosa-chicle: #ffb6c1;
+    --rosa-fuerte: #ff8fab;
+    --rosa-deep:   #d6336c;
+    --texto:       #5a3d4a;
+    --texto-suave: #a67c8a;
+    --blanco:      #fffafc;
+    --borde:       #ffc2d1;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    font-family: 'Quicksand', system-ui, sans-serif;
+    background:
+      radial-gradient(circle at 20% 10%, #fff5f8 0%, transparent 50%),
+      radial-gradient(circle at 80% 90%, #ffd6e5 0%, transparent 50%),
+      linear-gradient(160deg, #fff0f5 0%, #ffe4ec 50%, #ffd9e6 100%);
+    color: var(--texto); text-align: center; padding: 20px 15px 60px;
+  }
+
+  /* ===== Pantalla de Bienvenida ===== */
+  #welcome-screen {
+    position: fixed; inset: 0;
+    background: linear-gradient(160deg, #ffe4ec, #ffd9e6);
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    z-index: 1000;
+  }
+  #snow-canvas {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+  }
+
+  /* ===== Caja de regalo decorada ===== */
+  .gift-box {
+    width: 150px; height: 150px;
+    background:
+      radial-gradient(circle at 30% 20%, rgba(255,255,255,.4) 0%, transparent 50%),
+      linear-gradient(135deg, #ff8fab 0%, #ffb6c1 50%, #ff8fab 100%);
+    border-radius: 22px;
+    position: relative;
+    cursor: pointer;
+    box-shadow:
+      0 20px 40px rgba(214,51,108,.45),
+      inset 0 -8px 0 rgba(214,51,108,.18),
+      inset 0 3px 0 rgba(255,255,255,.5);
+    animation: boxPulse 2s ease-in-out infinite;
+    z-index: 2;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .gift-box::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 22px;
+    background-image:
+      radial-gradient(circle, rgba(255,255,255,.55) 1.5px, transparent 1.5px);
+    background-size: 18px 18px;
+    pointer-events: none;
+    opacity: .65;
+    z-index: 0;
+  }
+  .gift-ribbon-v {
+    position: absolute;
+    top: 0; bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 22px;
+    background: linear-gradient(180deg, #d6336c, #ff8fab, #d6336c);
+    z-index: 1;
+    box-shadow: 0 0 12px rgba(214,51,108,.4);
+    border-radius: 2px;
+  }
+  .gift-ribbon-h {
+    position: absolute;
+    left: 0; right: 0; top: 50%;
+    transform: translateY(-50%);
+    height: 22px;
+    background: linear-gradient(90deg, #d6336c, #ff8fab, #d6336c);
+    z-index: 1;
+    box-shadow: 0 0 12px rgba(214,51,108,.4);
+    border-radius: 2px;
+  }
+  .lid {
+    position: absolute;
+    top: -22px; left: -12px; right: -12px;
+    height: 38px;
+    background: linear-gradient(180deg, #ff8fab, #d6336c);
+    border-radius: 10px 10px 4px 4px;
+    z-index: 3;
+    box-shadow: 0 6px 12px rgba(214,51,108,.5);
+  }
+  .bow {
+    position: absolute;
+    top: -50px; left: 50%;
+    transform: translateX(-50%);
+    font-size: 3.4rem;
+    line-height: 1;
+    filter: drop-shadow(0 6px 10px rgba(214,51,108,.5));
+    pointer-events: none;
+  }
+  .sparkle {
+    position: absolute;
+    font-size: 1.1rem;
+    pointer-events: none;
+    animation: sparkleFloat 3s ease-in-out infinite;
+  }
+  .sparkle:nth-of-type(1) { top: -35px; left: -30px; animation-delay: 0s; }
+  .sparkle:nth-of-type(2) { top: -35px; right: -30px; animation-delay: .7s; }
+  .sparkle:nth-of-type(3) { bottom: -35px; left: -30px; animation-delay: 1.4s; }
+  .sparkle:nth-of-type(4) { bottom: -35px; right: -30px; animation-delay: 2.1s; }
+  @keyframes sparkleFloat {
+    0%, 100% { transform: scale(1) rotate(0deg); opacity: .6; }
+    50% { transform: scale(1.3) rotate(20deg); opacity: 1; }
+  }
+  @keyframes boxPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+  }
+  .gift-box.nearly-open {
+    box-shadow:
+      0 20px 40px rgba(214,51,108,.65),
+      0 0 45px rgba(255,143,171,.85),
+      inset 0 -8px 0 rgba(214,51,108,.18),
+      inset 0 3px 0 rgba(255,255,255,.5);
+  }
+  .gift-box.open {
+    animation: none;
+    opacity: 0;
+    transition: opacity .8s .2s;
+    pointer-events: none;
+  }
+
+  /* ===== Contador de clics ===== */
+  .click-counter {
+    margin-top: 50px;
+    text-align: center;
+    z-index: 2;
+    max-width: 300px;
+    padding: 0 20px;
+    transition: opacity .4s;
+  }
+  .counter-label {
+    font-size: .9rem;
+    color: var(--rosa-deep);
+    font-weight: 700;
+    margin-bottom: 8px;
+    min-height: 1.4em;
+  }
+  .counter-value {
+    font-size: 1rem;
+    color: var(--rosa-deep);
+    font-weight: 700;
+    margin-bottom: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  .counter-bar {
+    height: 10px;
+    background: rgba(255,255,255,.7);
+    border-radius: 99px;
+    overflow: hidden;
+    border: 1.5px solid var(--rosa-chicle);
+  }
+  .counter-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ffb6c1, #d6336c);
+    border-radius: 99px;
+    transition: width .15s ease;
+  }
+
+  /* ===== Carta ===== */
+  .welcome-letter {
+    position: absolute;
+    max-width: 90%; width: 380px;
+    background: #fffafc;
+    padding: 30px 25px;
+    border-radius: 24px;
+    border: 3px solid var(--rosa-chicle);
+    box-shadow: 0 20px 50px rgba(214,51,108,.3);
+    opacity: 0; visibility: hidden;
+    transform: translateY(20px);
+    transition: opacity .8s ease, visibility .8s ease, transform .8s ease;
+    z-index: 5;
+  }
+  .welcome-letter.show {
+    opacity: 1; visibility: visible; transform: translateY(0);
+  }
+  .welcome-letter h1 {
+    font-family: 'Pacifico', cursive;
+    color: var(--rosa-deep);
+    font-size: 1.6rem;
+    margin-top: 0;
+  }
+  .welcome-letter p {
+    line-height: 1.7; font-size: 1rem; margin-bottom: 20px;
+  }
+  .welcome-letter button {
+    background: var(--rosa-fuerte); color: white;
+    border: none; padding: 12px 30px;
+    border-radius: 99px; font-weight: 700;
+    font-size: 1rem; cursor: pointer;
+    box-shadow: 0 6px 18px rgba(214,51,108,.3);
+  }
+
+  /* ===== Calendario ===== */
+  .moños { font-size: 1.4rem; letter-spacing: .5em; margin-bottom: 8px; }
+  h1 {
+    font-family: 'Pacifico', cursive;
+    font-size: clamp(1.6rem, 7vw, 2.2rem);
+    color: var(--rosa-deep); margin: 10px 0 5px;
+    text-shadow: 2px 2px 0 #fff, 4px 4px 8px rgba(214,51,108,.15);
+  }
+  .sub { color: var(--texto-suave); font-size: .95rem; margin-bottom: 22px; }
+
+  .countdown-bar { display: flex; gap: 10px; max-width: 460px; margin: 0 auto 14px; }
+  .cd-item {
+    flex: 1; display: flex; align-items: center; gap: 8px;
+    padding: 10px 12px; background: rgba(255,255,255,.75);
+    border-radius: 14px; border: 1.5px solid var(--borde);
+  }
+  .cd-emoji { font-size: 1.4rem; }
+  .cd-label { font-size: .62rem; color: var(--texto-suave); text-transform: uppercase; }
+  .cd-value { font-size: .82rem; font-weight: 700; color: var(--rosa-deep); }
+
+  .heart-bar {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 16px; background: rgba(255,255,255,.75);
+    border-radius: 99px; border: 1.5px solid var(--borde); margin-bottom: 18px;
+  }
+  .heart-icon { font-size: 1.1rem; }
+  .heart-label { font-size: .8rem; color: var(--texto-suave); }
+
+  .grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 10px; max-width: 460px; margin: 22px auto;
+  }
+  .door {
+    aspect-ratio: 1; background: var(--blanco);
+    border: 2px solid var(--borde); border-radius: 16px;
+    color: var(--rosa-deep); font-family: 'Quicksand', sans-serif;
+    font-weight: 700; font-size: 1.2rem; cursor: pointer;
+    position: relative; transition: transform .15s, box-shadow .15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .door::after {
+    content: '🎀'; position: absolute; top: -8px; right: -6px; font-size: .9rem;
+  }
+  .door:disabled { opacity: .45; cursor: not-allowed; background: #f5e6ec; }
+  .door.today { border-color: var(--rosa-fuerte); animation: brillo 2s infinite; }
+  .door:not(:disabled):active { transform: scale(.94); }
+  .door.opened { background: linear-gradient(160deg, #fff5f8, #ffe4ec); }
+  .door.opened::after { content: '💖'; }
+  @keyframes brillo {
+    0%, 100% { box-shadow: 0 0 0 3px #ffd6e5, 0 0 15px rgba(255,143,171,.5); }
+    50%      { box-shadow: 0 0 0 3px #ffd6e5, 0 0 30px rgba(255,143,171,.9); }
+  }
+
+  .preview-badge {
+    display: none; position: fixed; top: 10px; left: 10px;
+    background: var(--rosa-deep); color: #fff;
+    font-size: .7rem; padding: 4px 10px; border-radius: 99px;
+    z-index: 400; font-weight: 700;
+  }
+  .preview-badge.on { display: block; }
+
+  /* ===== Sobre ===== */
+  .env-overlay {
+    position: fixed; inset: 0; background: rgba(90,61,74,.65);
+    display: none; justify-content: center; align-items: center;
+    flex-direction: column; z-index: 150;
+  }
+  .env-overlay.show { display: flex; }
+  .env {
+    width: 200px; height: 140px; position: relative;
+    animation: envPop .5s cubic-bezier(.34,1.4,.64,1);
+  }
+  @keyframes envPop {
+    0% { transform: scale(.6) rotate(-8deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+  }
+  .env-body {
+    position: absolute; inset: 0;
+    background: linear-gradient(160deg, #ffe4ec, #ffb6c1);
+    border-radius: 12px;
+    box-shadow: 0 20px 50px rgba(214,51,108,.45);
+  }
+  .env-flap {
+    position: absolute; top: 0; left: 0; right: 0; height: 62%;
+    background: linear-gradient(160deg, #ff8fab, #d6336c);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top center;
+    transition: transform .7s cubic-bezier(.34,1.4,.64,1);
+    z-index: 3; border-radius: 12px 12px 0 0;
+  }
+  .env.open .env-flap { transform: rotateX(180deg); }
+  .env-heart {
+    position: absolute; top: 38%; left: 50%;
+    transform: translate(-50%, -50%); font-size: 1.8rem; z-index: 4;
+    animation: heartPulse 1.4s infinite;
+  }
+  @keyframes heartPulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); }
+    50% { transform: translate(-50%, -50%) scale(1.2); }
+  }
+  .env-hint {
+    color: #fff; font-size: .78rem; margin-top: 24px;
+    letter-spacing: .1em; text-transform: uppercase;
+    animation: hintPulse 1.5s infinite;
+  }
+  @keyframes hintPulse { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+
+  /* ===== Modal ===== */
+  #modal {
+    display: none; position: fixed; inset: 0;
+    background: rgba(90,61,74,.5);
+    justify-content: center; align-items: center;
+    z-index: 100; padding: 20px;
+  }
+  #modal-content {
+    background: linear-gradient(160deg, #fffafc, #ffe4ec);
+    padding: 28px 22px; border-radius: 24px;
+    max-width: 420px; width: 100%;
+    border: 3px solid var(--rosa-chicle);
+    box-shadow: 0 20px 50px rgba(214,51,108,.3);
+    text-align: left; position: relative;
+    max-height: 85vh; overflow-y: auto;
+  }
+  #modal-content h2 {
+    font-family: 'Pacifico', cursive; color: var(--rosa-deep);
+    margin: 0 0 12px; font-size: 1.4rem; text-align: center;
+  }
+  #modal-content h3 {
+    color: var(--rosa-fuerte); margin: 14px 0 8px;
+    font-size: 1.1rem; text-align: center;
+  }
+  #modal-content p { line-height: 1.7; margin: 8px 0; color: var(--texto); font-size: .95rem; }
+  #modal-content img { width: 100%; border-radius: 14px; margin: 12px 0; }
+  #modal-content .sig {
+    text-align: right; font-style: italic; color: var(--rosa-deep);
+    margin-top: 16px; font-size: .9rem;
+  }
+  #close {
+    position: absolute; top: 10px; right: 14px;
+    font-size: 1.6rem; cursor: pointer; color: var(--rosa-deep);
+    line-height: 1; background: none; border: none;
+  }
+  .nota {
+    background: #fff5f8; border: 2px dashed #ffb6c1;
+    border-radius: 16px; padding: 16px 18px; margin: 12px 0;
+    position: relative;
+  }
+  .nota::before {
+    content: '💌'; position: absolute; top: -14px; left: 14px;
+    background: #fff5f8; padding: 0 6px; font-size: 1.1rem;
+  }
+
+  /* ===== Memoria ===== */
+  .mem-game { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 16px 0; }
+  .mem-card {
+    aspect-ratio: 1; border: 2px solid var(--borde);
+    background: transparent; border-radius: 10px;
+    cursor: pointer; position: relative; padding: 0;
+    transform-style: preserve-3d; transition: transform .35s;
+  }
+  .mem-card .face {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    border-radius: 8px; backface-visibility: hidden; font-size: 1.4rem;
+  }
+  .mem-card .face.front {
+    background: linear-gradient(135deg, #ffb6c1, #ff8fab); color: #fff; font-weight: 700;
+  }
+  .mem-card .face.back { background: #fff5f8; transform: rotateY(180deg); }
+  .mem-card.flipped { transform: rotateY(180deg); }
+  .mem-card.matched { opacity: .55; pointer-events: none; }
+
+  /* ===== Atrapa corazones ===== */
+  .catch-game {
+    position: relative; height: 260px; margin: 16px 0;
+    background: #fff5f8; border-radius: 16px;
+    border: 2px dashed var(--borde); overflow: hidden;
+  }
+  .catch-info { text-align: center; font-size: .85rem; color: var(--texto-suave); margin-bottom: 8px; }
+  .catch-heart {
+    position: absolute; background: none; border: none;
+    font-size: 1.8rem; cursor: pointer; padding: 4px;
+    animation: heartAppear .3s, heartBob .8s infinite alternate;
+  }
+  @keyframes heartAppear { from { transform: scale(0); } to { transform: scale(1); } }
+  @keyframes heartBob { from { transform: translateY(0); } to { transform: translateY(-6px); } }
+
+  /* ===== 10 corazones ===== */
+  .hearts-game-container { position: relative; height: 300px; margin: 16px 0; }
+  .floating-message-heart {
+    position: absolute; font-size: 2rem; cursor: pointer;
+    animation: floatHeart 4s infinite alternate ease-in-out;
+    transition: opacity .3s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  @keyframes floatHeart {
+    from { transform: translateY(0) rotate(-5deg); }
+    to { transform: translateY(-30px) rotate(5deg); }
+  }
+  .heart-message {
+    position: absolute; background: #fffafc; padding: 12px 18px;
+    border-radius: 18px; border: 2px solid var(--rosa-chicle);
+    font-size: .85rem; box-shadow: 0 6px 20px rgba(214,51,108,.2);
+    z-index: 20; pointer-events: none;
+    animation: msgFade 2.5s forwards;
+    max-width: 200px;
+  }
+  @keyframes msgFade {
+    0% { opacity: 0; transform: translateY(10px); }
+    15% { opacity: 1; transform: translateY(0); }
+    80% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-20px); }
+  }
+
+  /* ===== Cupón ===== */
+  .coupon {
+    background: linear-gradient(135deg, #fff5f8, #ffe4ec);
+    border: 3px dashed var(--rosa-fuerte);
+    border-radius: 20px; padding: 20px; margin: 16px 0;
+    text-align: center; position: relative;
+  }
+  .coupon-title {
+    font-family: 'Pacifico', cursive; color: var(--rosa-deep);
+    font-size: 1.3rem; margin-bottom: 8px;
+  }
+  .coupon-code {
+    background: #fff; border: 2px dashed var(--borde);
+    border-radius: 10px; padding: 10px; margin-top: 12px;
+    font-family: monospace; font-size: 1.1rem; color: var(--rosa-deep);
+    letter-spacing: .2em;
+  }
+  .cinema-anim { font-size: 2rem; margin: 10px 0; animation: cinemaSpin 2s linear infinite; }
+  @keyframes cinemaSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  .spotify-container { margin: 16px 0; border-radius: 16px; overflow: hidden; border: 2px solid var(--borde); }
+
+  .btn {
+    display: inline-block; margin: 14px auto 0;
+    padding: 10px 22px; border: none; border-radius: 99px;
+    background: linear-gradient(135deg, #ffb6c1, #ff8fab);
+    color: #fff; font-family: 'Quicksand', sans-serif;
+    font-weight: 700; font-size: .85rem; cursor: pointer;
+    box-shadow: 0 6px 18px rgba(214,51,108,.3);
+  }
+  .btn:active { transform: scale(.96); }
+  .preview-skip {
+    display: block; width: 100%; margin-top: 12px;
+    padding: 8px; background: #fff5f8;
+    border: 1.5px dashed var(--borde); border-radius: 10px;
+    font-size: .75rem; color: var(--texto-suave); cursor: pointer;
+  }
+  .win-text {
+    text-align: center; font-family: 'Pacifico', cursive;
+    color: var(--rosa-deep); font-size: 1.2rem; margin: 16px 0;
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== Pantalla de Bienvenida (oculta por defecto) ===== -->
+<div id="welcome-screen" style="display:none">
+  <canvas id="snow-canvas"></canvas>
+
+  <div class="gift-box" id="giftBox">
+    <div class="gift-ribbon-v"></div>
+    <div class="gift-ribbon-h"></div>
+    <div class="lid">
+      <div class="bow">🎀</div>
+    </div>
+    <span class="sparkle">✨</span>
+    <span class="sparkle">💫</span>
+    <span class="sparkle">✨</span>
+    <span class="sparkle">💫</span>
+  </div>
+
+  <div class="click-counter" id="clickCounter">
+    <div class="counter-label" id="hintText">Toca la cajita para abrirla 💕</div>
+    <div class="counter-value"><span id="clickCount">0</span> / 99</div>
+    <div class="counter-bar"><div class="counter-fill" id="clickFill"></div></div>
+  </div>
+
+  <div class="welcome-letter" id="welcomeLetter">
+    <h1>Para ti 💕</h1>
+    <p>Quería preparar algo diferente para ti, algo tan especial y único como tú ❤️. Tal vez no pueda estar contigo físicamente todos los días, pero quería encontrar una manera de hacerte llegar un pequeño detalle cada día. Espero que disfrutes cada sorpresa tanto como yo disfruté preparándolas.</p>
+    <button id="startBtn">Ver mi calendario 🎀</button>
+  </div>
+</div>
+
+<!-- ===== Contenido del calendario ===== -->
+<div id="main-content" style="display:none">
+  <div class="preview-badge" id="badge">👀 MODO PREVIEW</div>
+  <div class="moños">🎀 🎄 🎀</div>
+  <h1>24 días para ti 💕</h1>
+  <p class="sub">Una ventana cada día, hasta Navidad.</p>
+
+  <div class="countdown-bar">
+    <div class="cd-item">
+      <span class="cd-emoji">🎄</span>
+      <div><div class="cd-label">Para Navidad</div><div class="cd-value" id="cdNav">--</div></div>
+    </div>
+    <div class="cd-item">
+      <span class="cd-emoji">🎁</span>
+      <div><div class="cd-label">Próxima sorpresa</div><div class="cd-value" id="cdNext">--</div></div>
+    </div>
+  </div>
+
+  <div class="heart-bar" id="heartBar">
+    <span class="heart-icon">💖</span>
+    <span><strong id="heartCount">0</strong> <span class="heart-label">sorpresas descubiertas</span></span>
+  </div>
+
+  <div class="grid" id="grid"></div>
+</div>
+
+<!-- ===== Modales / Overlays ===== -->
+<div id="modal"><div id="modal-content"><button id="close">&times;</button><div id="texto-dia"></div></div></div>
+
+<div class="env-overlay" id="envOverlay">
+  <div class="env" id="env">
+    <div class="env-body"></div>
+    <div class="env-flap"></div>
+    <div class="env-heart">💖</div>
+  </div>
+  <div class="env-hint">Toca para abrir</div>
+</div>
+
+<script>
+/* ============================================================
+   CONFIG
+   ============================================================ */
+const YEAR = 2026;
+const TZ = 'America/Mexico_City';
+const PREVIEW_KEY = 'kitty2026';
+const SIGNATURE = 'Te Amo. ❤️';
+const WELCOME_KEY = 'adviento_welcome_' + YEAR;
+const BOX_CLICKS_NEEDED = 99;
+
+/* ============================================================
+   ESTADO GLOBAL
+   ============================================================ */
+let calendarInit = false;
+let snowStopped = false;
+
+/* ============================================================
+   RESET (para pruebas: ?reset=1)
+   ============================================================ */
+(function() {
+  try {
+    const p = new URLSearchParams(location.search);
+    if (p.get('reset') === '1') localStorage.removeItem(WELCOME_KEY);
+  } catch (e) {}
+})();
+
+/* ============================================================
+   CHEQUEO DE BIENVENIDA
+   ============================================================ */
+const welcomeDone = (() => {
+  try { return localStorage.getItem(WELCOME_KEY) === 'true'; }
+  catch (e) { return false; }
+})();
+
+/* ============================================================
+   ARRANQUE
+   ============================================================ */
+if (welcomeDone) {
+  document.getElementById('welcome-screen').style.display = 'none';
+  document.getElementById('main-content').style.display = 'block';
+  snowStopped = true;
+  initCalendar();
+} else {
+  document.getElementById('welcome-screen').style.display = 'flex';
+  startSnow();
+  setupWelcomeRitual();
+}
+
+/* ============================================================
+   NIEVE
+   ============================================================ */
+function startSnow() {
+  const canvas = document.getElementById('snow-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let w, h, flakes = [];
+  function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  }
+  function make() {
+    const n = Math.min(60, Math.round(w / 18));
+    flakes = Array.from({ length: n }, () => ({
+      x: Math.random() * w, y: Math.random() * h,
+      r: Math.random() * 2 + 0.5, s: Math.random() * 0.5 + 0.2,
+      d: Math.random() * Math.PI * 2
+    }));
+  }
+  function tick() {
+    if (snowStopped) return;
+    ctx.clearRect(0, 0, w, h);
+    for (const f of flakes) {
+      f.y += f.s; f.d += 0.01;
+      f.x += Math.sin(f.d) * 0.3;
+      if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
+      ctx.beginPath();
+      ctx.fillStyle = 'rgba(255,255,255,0.8)';
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    requestAnimationFrame(tick);
+  }
+  resize(); make(); tick();
+  window.addEventListener('resize', () => { resize(); make(); });
+}
+
+/* ============================================================
+   RITUAL DE BIENVENIDA (99 clics)
+   ============================================================ */
+function setupWelcomeRitual() {
+  const giftBox = document.getElementById('giftBox');
+  const clickCountEl = document.getElementById('clickCount');
+  const clickFillEl = document.getElementById('clickFill');
+  const hintEl = document.getElementById('hintText');
+  const counter = document.getElementById('clickCounter');
+  const letter = document.getElementById('welcomeLetter');
+  const startBtn = document.getElementById('startBtn');
+  const welcomeScreen = document.getElementById('welcome-screen');
+  const mainContent = document.getElementById('main-content');
+
+  let clicks = 0;
+  let opened = false;
+
+  function getHint(pct) {
+    if (pct < 0.15) return 'Toca la cajita para abrirla 💕';
+    if (pct < 0.35) return 'Sigue tocando 💕';
+    if (pct < 0.55) return 'Vas bien 🎀';
+    if (pct < 0.75) return 'Ya casi ✨';
+    if (pct < 0.90) return '¡Un poquito más! 💖';
+    return '¡Ya casi lo logras! 🌟';
+  }
+
+  giftBox.addEventListener('click', () => {
+    if (opened) return;
+
+    clicks++;
+    clickCountEl.textContent = clicks;
+    const pct = Math.min(1, clicks / BOX_CLICKS_NEEDED);
+    clickFillEl.style.width = (pct * 100) + '%';
+    hintEl.textContent = getHint(pct);
+
+    // Wiggle con Web Animations API
+    try {
+      giftBox.animate([
+        { transform: 'rotate(0deg) scale(1)' },
+        { transform: 'rotate(-4deg) scale(1.08)' },
+        { transform: 'rotate(4deg) scale(1.08)' },
+        { transform: 'rotate(0deg) scale(1)' }
+      ], { duration: 160, easing: 'ease-out' });
+    } catch (e) {}
+
+    // Haptic en Android
+    try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
+
+    // Casi abierta
+    if (clicks >= 88) giftBox.classList.add('nearly-open');
+
+    // ¡Abierta!
+    if (clicks >= BOX_CLICKS_NEEDED) {
+      opened = true;
+      openBox();
+    }
+  });
+
+  function openBox() {
+    giftBox.classList.remove('nearly-open');
+    giftBox.classList.add('open');
+
+    // Ocultar contador
+    counter.style.opacity = '0';
+    setTimeout(() => { counter.style.display = 'none'; }, 400);
+
+    // Mostrar carta
+    setTimeout(() => letter.classList.add('show'), 400);
+
+    // Persistir para la próxima visita
+    try { localStorage.setItem(WELCOME_KEY, 'true'); } catch (e) {}
+  }
+
+  startBtn.addEventListener('click', () => {
+    welcomeScreen.style.display = 'none';
+    snowStopped = true;
+    mainContent.style.display = 'block';
+    initCalendar();
+  }, { once: true });
+}
+
+/* ============================================================
+   CALENDARIO
+   ============================================================ */
+function initCalendar() {
+  if (calendarInit) return;
+  calendarInit = true;
+
+  const DIAS = [
+    { emoji:'🎀', title:'Bienvenida', text:`Este calendario es un pedacito de mí para ti.\nCada ventana es un detalle, un pensamiento, un 'te quiero'.\n\nÁbrelas en orden, sin prisa.\nAl final del camino, hay algo especial esperándote.`, signature: SIGNATURE },
+    { emoji:'🎧', title:'Mi voz para ti', text:`Hoy quería que escucharas mi voz, no que me leyeras.\nNo es mucho, pero es mío.`, signature: SIGNATURE },
+    { emoji:'💌', title:'Una nota corta', text:`Hay días en los que no hace falta nada grande.\nHoy solo quería decirte que pienso en ti más de lo que digo.\n\nY que de todas las personas del mundo, sigues siendo mi favorita.`, signature: SIGNATURE },
+    { emoji:'💖', title:'10 cosas que me gustan de ti', game:'hearts10', text:`1. Tu inteligencia\n2. Tu forma de ver las cosas\n3. Tu sinceridad\n4. Tu belleza\n5. Tu dulzura\n6. Tu lealtad\n7. Tu confianza\n8. Cómo me haces sentir\n9. La forma en la que haces que todo sea mejor\n10. Tu amor\n\nY como a pesar del tiempo y las dificultades no has dejado de amarme ni un día, sin importar qué pase, aún me amas, aún te importo. Me haces sentir seguro, cómodo, especial y amado. ❤️`, signature: SIGNATURE },
+    { emoji:'🧸', title:'Un abrazo a distancia', text:`Hoy te envío un abrazo de esos que aprietan fuerte.\nDe los que dicen 'aquí estoy' sin necesidad de palabras.`, signature: SIGNATURE },
+    { emoji:'🎵', title:'Nuestra canción', game:'memory', text:`Hay canciones que son tan especiales para mí porque me recuerdan a ti, expresan lo que no puedo decir y transmiten lo que quiero transmitir. Lo especial de esta canción es que deseo que suene en nuestra boda jsjs ❤️`, spotify: 'https://open.spotify.com/embed/track/2yBGWuXvohOlVAzpt5tIB0', signature: SIGNATURE },
+    { emoji:'🎟️', title:'Cupón especial', game:'coupon', text:`Un cupón digital para canjear conmigo.\nVálido por una noche de película, palomitas y tú.`, signature: SIGNATURE },
+    { emoji:'⭐', title:'Día 8', text:'Sorpresa en camino...', signature: SIGNATURE },
+    { emoji:'🎮', title:'Día 9', game:'catch', text:'Minijuego y sorpresa.', signature: SIGNATURE },
+    { emoji:'🌟', title:'Día 10', text:'Sorpresa en camino...', signature: SIGNATURE },
+    { emoji:'💫', title:'Día 11', text:'Sorpresa en camino...', signature: SIGNATURE },
+    { emoji:'🌙', title:'Día 12', text:'Sorpresa en camino...', signature: SIGNATURE },
+    { emoji:'☀️', title:'Día 13', text:'Sorpresa en camino...', signature: SIGNATURE },
+    { emoji:'🌈', title:'Día 14', text:'Sorpresa en camino...', signature: SIGNATURE },
+    { emoji:'🎮', title:'Día 15', game:'memory', text:'Minijuego y sorpresa.', signature: SIGNATURE },
+    { emoji:'🍀', title:'Día 16', text:'Sorpresa en camino...', signature: SIGNATURE },
+    { emoji:'🌻', title:'Día 17', text:'Sorpresa en camino...', signature: SIGNATURE },
+    { emoji:'🦋', title:'Día 18', text:'Sorpresa en camino...', signature: SIGNATURE },
+    { emoji:'🌹', title:'Día 19', text:'Sorpresa en camino...', signature: SIGNATURE },
+    { emoji:'✨', title:'Día 20', text:'Sorpresa en camino...', signature: SIGNATURE },
+    { emoji:'🎮', title:'Día 21', game:'catch', text:'Minijuego y sorpresa.', signature: SIGNATURE },
+    { emoji:'💝', title:'Día 22', text:'Sorpresa en camino...', signature: SIGNATURE },
+    { emoji:'🎁', title:'Día 23', text:'Sorpresa en camino...', signature: SIGNATURE },
+    { emoji:'❤️', title:'Feliz Navidad', text:'Gracias por estos 24 días. Eres mi mejor regalo.', signature: SIGNATURE }
+  ];
+
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function tzParts(date, tz){
+    const f = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz, hour12: false,
+      year:'numeric', month:'2-digit', day:'2-digit',
+      hour:'2-digit', minute:'2-digit', second:'2-digit'
+    });
+    const o = {};
+    for (const p of f.formatToParts(date)) if (p.type !== 'literal') o[p.type] = p.value;
+    o.hour = o.hour === '24' ? '0' : o.hour;
+    return { year:+o.year, month:+o.month, day:+o.day, hour:+o.hour, minute:+o.minute, second:+o.second };
+  }
+  function tzOffset(date, tz){
+    const p = tzParts(date, tz);
+    const asUTC = Date.UTC(p.year, p.month-1, p.day, p.hour, p.minute, p.second);
+    return asUTC - date.getTime();
+  }
+  function zonedToUtc(y, m, d, tz, h=0){
+    const guess = Date.UTC(y, m-1, d, h, 0, 0);
+    return guess - tzOffset(new Date(guess), tz);
+  }
+
+  const OPEN_KEY = 'adviento_open_' + YEAR;
+  const HEART_KEY = 'adviento_hearts_' + YEAR;
+  function loadSet(key){
+    try { return new Set(JSON.parse(localStorage.getItem(key) || '[]')); }
+    catch { return new Set(); }
+  }
+  function saveSet(key, set){
+    try { localStorage.setItem(key, JSON.stringify([...set])); } catch {}
+  }
+
+  const opened = loadSet(OPEN_KEY);
+  let heartCount = parseInt(localStorage.getItem(HEART_KEY) || '0', 10) || 0;
+
+  const params = new URLSearchParams(location.search);
+  const PREVIEW = params.get('preview') === PREVIEW_KEY;
+  if (PREVIEW) document.getElementById('badge').classList.add('on');
+
+  function getHoy(){
+    const p = tzParts(new Date(), TZ);
+    if (p.year === YEAR && p.month === 12) return Math.min(24, p.day);
+    if (p.year > YEAR) return 24;
+    return 0;
+  }
+  function updateCountdowns(){
+    const now = new Date();
+    const p = tzParts(now, TZ);
+    const xmas = zonedToUtc(YEAR, 12, 25, TZ);
+    const diffXmas = xmas - now.getTime();
+    let nextUTC = null;
+    if (p.year === YEAR && p.month === 12 && p.day < 24) {
+      nextUTC = zonedToUtc(YEAR, 12, p.day + 1, TZ);
+    } else if (p.year === YEAR && p.month === 12 && p.day >= 24) {
+      nextUTC = xmas;
+    }
+    const diffNext = nextUTC ? (nextUTC - now.getTime()) : 0;
+    document.getElementById('cdNav').textContent = diffXmas > 0 ? fmtDiff(diffXmas) : '¡Feliz Navidad! 🎄';
+    document.getElementById('cdNext').textContent = (diffNext > 0) ? fmtDiff(diffNext) : (getHoy() >= 24 ? '¡Todo abierto! 💖' : 'Abriendo…');
+  }
+  function fmtDiff(ms){
+    const s = Math.max(0, Math.floor(ms/1000));
+    const d = Math.floor(s/86400);
+    const h = Math.floor((s%86400)/3600);
+    const m = Math.floor((s%3600)/60);
+    const sec = s % 60;
+    if (d > 0) return `${d}d ${pad(h)}h ${pad(m)}m`;
+    return `${pad(h)}:${pad(m)}:${pad(sec)}`;
+  }
+  updateCountdowns();
+  setInterval(updateCountdowns, 1000);
+
+  function updateHeartDisplay(){
+    document.getElementById('heartCount').textContent = heartCount;
+  }
+  updateHeartDisplay();
+
+  const hoy = PREVIEW ? 24 : getHoy();
+  const grid = document.getElementById('grid');
+  const modal = document.getElementById('modal');
+  const content = document.getElementById('texto-dia');
+
+  grid.innerHTML = '';
+
+  for (let dia = 1; dia <= 24; dia++){
+    const btn = document.createElement('button');
+    btn.className = 'door';
+    btn.dataset.day = dia;
+    btn.textContent = dia;
+    btn.disabled = dia > hoy;
+    if (dia === hoy) btn.classList.add('today');
+    if (opened.has(dia)) btn.classList.add('opened');
+    btn.onclick = () => abrirDia(dia);
+    grid.appendChild(btn);
+  }
+
+  function refreshDoors(){
+    [...grid.children].forEach((btn) => {
+      const day = +btn.dataset.day;
+      btn.disabled = day > hoy;
+      btn.classList.toggle('today', day === hoy);
+      btn.classList.toggle('opened', opened.has(day));
+    });
+  }
+
+  function showEnvelope(callback){
+    const env = document.getElementById('envOverlay');
+    const inner = document.getElementById('env');
+    let called = false;
+    const finish = () => {
+      if (called) return;
+      called = true;
+      env.classList.remove('show');
+      setTimeout(() => inner.classList.remove('open'), 200);
+      env.onclick = null;
+      callback();
+    };
+    env.classList.add('show');
+    setTimeout(() => inner.classList.add('open'), 300);
+    setTimeout(finish, 1500);
+    env.onclick = finish;
+  }
+
+  function abrirDia(dia){
+    if (dia > hoy) return;
+    const d = DIAS[dia - 1];
+    const firstTime = !opened.has(dia);
+    if (firstTime){
+      heartCount++;
+      try { localStorage.setItem(HEART_KEY, heartCount); } catch (e) {}
+      updateHeartDisplay();
+    }
+    opened.add(dia);
+    saveSet(OPEN_KEY, opened);
+    refreshDoors();
+
+    const showContent = () => {
+      try {
+        const gameWon = opened.has('game_' + dia);
+        const needsGame = d && d.game && !gameWon && d.game !== 'coupon';
+        if (needsGame){
+          renderGame(dia, d);
+        } else if (d && d.game === 'coupon') {
+          renderCoupon(dia, d);
+        } else {
+          renderContent(dia, d);
+        }
+      } catch (err) {
+        content.innerHTML = `<h2>Día ${dia}</h2><p>Algo salió mal, pero aquí está tu sorpresa 💕</p>`;
+      } finally {
+        modal.style.display = 'flex';
+      }
+    };
+
+    if (firstTime){
+      showEnvelope(showContent);
+    } else {
+      showContent();
+    }
+  }
+
+  function renderContent(dia, d){
+    if (!d){
+      content.innerHTML = `<h2>Día ${dia}</h2><p>Aún no he escrito este día… pero llegará pronto 💕</p>`;
+      return;
+    }
+    let html = `<h2>Día ${dia} ${d.emoji || ''}</h2>`;
+    if (d.title) html += `<h3>${d.title}</h3>`;
+    if (d.image) html += `<img src="${d.image}" alt="">`;
+    if (d.audio) html += `<div style="margin:14px 0;padding:4px;border-radius:99px;background:linear-gradient(135deg,#ffb6c1,#ff8fab)"><audio controls src="${d.audio}" style="width:100%;display:block;border-radius:99px;"></audio></div>`;
+    if (d.spotify) html += `<div class="spotify-container"><iframe style="border-radius:12px" src="${d.spotify}" width="100%" height="152" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></div>`;
+    if (d.text) html += `<div class="nota"><p>${d.text.replace(/\n/g, '<br>')}</p></div>`;
+    if (d.signature) html += `<p class="sig">${d.signature}</p>`;
+    content.innerHTML = html;
+  }
+
+  function renderGame(dia, d){
+    content.innerHTML = `<h2>Día ${dia} ${d.emoji || '🎮'}</h2><h3>Gana para ver tu sorpresa</h3><div id="gameArea"></div>`;
+    const area = document.getElementById('gameArea');
+    const onWin = () => {
+      opened.add('game_' + dia);
+      saveSet(OPEN_KEY, opened);
+      area.innerHTML = `<div class="win-text">¡Ganaste! 💖</div>`;
+      setTimeout(() => {
+        if (d.game === 'hearts10'){
+          const lines = d.text.split('\n').filter(l => l.trim() !== '');
+          const closing = lines.slice(10).join('\n');
+          content.innerHTML = `<h2>Día ${dia} 💖</h2>
+            <div class="nota"><p>${closing.replace(/\n/g, '<br>')}</p></div>
+            <p class="sig">${d.signature || ''}</p>`;
+        } else {
+          renderContent(dia, d);
+        }
+      }, 800);
+    };
+    if (d.game === 'memory') renderMemory(area, onWin);
+    else if (d.game === 'catch') renderCatch(area, onWin);
+    else if (d.game === 'hearts10') renderHeartsGame(area, onWin, d);
+    else onWin();
+
+    if (PREVIEW){
+      const skip = document.createElement('button');
+      skip.className = 'preview-skip';
+      skip.textContent = '⏭ Saltar juego (solo preview)';
+      skip.onclick = () => {
+        if (d.game === 'hearts10'){
+          const lines = d.text.split('\n').filter(l => l.trim() !== '');
+          const closing = lines.slice(10).join('\n');
+          content.innerHTML = `<h2>Día ${dia} 💖</h2>
+            <div class="nota"><p>${closing.replace(/\n/g, '<br>')}</p></div>
+            <p class="sig">${d.signature || ''}</p>`;
+        } else {
+          renderContent(dia, d);
+        }
+      };
+      area.appendChild(skip);
+    }
+  }
+
+  function renderMemory(container, onWin){
+    const emojis = ['💖','🎀','🌹','🍫'];
+    const cards = [...emojis, ...emojis].sort(() => Math.random() - 0.5);
+    container.innerHTML = `<div class="mem-game"></div>`;
+    const gridEl = container.querySelector('.mem-game');
+    let flipped = [], matched = 0;
+    cards.forEach(emoji => {
+      const card = document.createElement('button');
+      card.className = 'mem-card';
+      card.dataset.emoji = emoji;
+      card.innerHTML = `<div class="face front">?</div><div class="face back">${emoji}</div>`;
+      card.onclick = () => {
+        if (card.classList.contains('flipped') || card.classList.contains('matched') || flipped.length >= 2) return;
+        card.classList.add('flipped');
+        flipped.push(card);
+        if (flipped.length === 2){
+          if (flipped[0].dataset.emoji === flipped[1].dataset.emoji){
+            flipped.forEach(c => c.classList.add('matched'));
+            flipped = []; matched++;
+            if (matched === 4) setTimeout(onWin, 400);
+          } else {
+            setTimeout(() => { flipped.forEach(c => c.classList.remove('flipped')); flipped = []; }, 800);
+          }
+        }
+      };
+      gridEl.appendChild(card);
+    });
+  }
+
+  function renderCatch(container, onWin){
+    const needed = 6; let caught = 0; let timeLeft = 20; let active = true;
+    container.innerHTML = `<div class="catch-info">Atrapa ${needed} corazones 💖 — <span id="cTime">${timeLeft}s</span></div><div class="catch-game" id="cArea"></div>`;
+    const area = container.querySelector('#cArea');
+    const timeEl = container.querySelector('#cTime');
+    const timer = setInterval(() => {
+      if (!active) { clearInterval(timer); return; }
+      timeLeft--; timeEl.textContent = timeLeft + 's';
+      if (timeLeft <= 0){
+        clearInterval(timer); active = false;
+        container.innerHTML = `<div class="win-text">¡Se acabó el tiempo! 🥺</div><button class="btn" id="retry">Intentar otra vez</button>`;
+        container.querySelector('#retry').onclick = () => renderCatch(container, onWin);
+      }
+    }, 1000);
+    const spawn = () => {
+      if (!active) return;
+      const h = document.createElement('button');
+      h.className = 'catch-heart'; h.textContent = '💖';
+      h.style.left = (5 + Math.random() * 80) + '%';
+      h.style.top = (5 + Math.random() * 80) + '%';
+      h.onclick = () => {
+        if (!active) return;
+        caught++; h.remove();
+        if (caught >= needed){ active = false; clearInterval(timer); setTimeout(onWin, 250); }
+      };
+      area.appendChild(h);
+      setTimeout(() => h.remove(), 2200);
+      setTimeout(spawn, 450 + Math.random() * 500);
+    };
+    spawn();
+  }
+
+  function renderHeartsGame(container, onWin, dayData){
+    const lines = dayData.text.split('\n').filter(l => l.trim() !== '');
+    const items = lines.slice(0, 10);
+    container.innerHTML = `<div class="hearts-game-container" id="heartsContainer"></div><p style="text-align:center; font-size:.8rem; color:var(--texto-suave);">Toca cada corazón para descubrir un mensaje.</p>`;
+    const hc = container.querySelector('#heartsContainer');
+    let clicked = 0;
+    items.forEach((msg) => {
+      const heart = document.createElement('div');
+      heart.className = 'floating-message-heart';
+      heart.textContent = '💖';
+      heart.style.left = (5 + Math.random() * 78) + '%';
+      heart.style.top = (5 + Math.random() * 68) + '%';
+      heart.style.animationDelay = (Math.random() * 2) + 's';
+      heart.onclick = () => {
+        if (heart.style.pointerEvents === 'none') return;
+        const msgEl = document.createElement('div');
+        msgEl.className = 'heart-message';
+        msgEl.textContent = msg;
+        msgEl.style.left = heart.style.left;
+        msgEl.style.top = heart.style.top;
+        hc.appendChild(msgEl);
+        heart.style.pointerEvents = 'none';
+        heart.style.opacity = '0.25';
+        setTimeout(() => msgEl.remove(), 2600);
+        clicked++;
+        if (clicked === items.length) setTimeout(onWin, 1400);
+      };
+      hc.appendChild(heart);
+    });
+  }
+
+  function renderCoupon(dia, d){
+    content.innerHTML = `<h2>Día ${dia} 🎟️</h2>
+      <div class="coupon">
+        <div class="cinema-anim">🎬</div>
+        <div class="coupon-title">Cupón de Película</div>
+        <p>Válido por una noche de cine conmigo.</p>
+        <div class="coupon-code">CINE-CONMIGO</div>
+      </div>
+      <p style="text-align:center; font-size:.85rem; color:var(--texto-suave);">Canjeable cuando quieras. Solo tienes que decir la palabra.</p>
+      <p class="sig">${d.signature}</p>`;
+  }
+
+  document.getElementById('close').onclick = () => {
+    document.querySelectorAll('#texto-dia audio').forEach(a => a.pause());
+    modal.style.display = 'none';
+  };
+  modal.onclick = (e) => {
+    if (e.target === modal){
+      document.querySelectorAll('#texto-dia audio').forEach(a => a.pause());
+      modal.style.display = 'none';
+    }
+  };
+}
+</script>
+</body>
+</html>

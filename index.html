@@ -1,0 +1,2138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>24 días para ti 💕</title>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --rosa-chicle:#ffb6c1;--rosa-fuerte:#ff8fab;--rosa-deep:#d6336c;
+    --texto:#5a3d4a;--texto-suave:#a67c8a;--blanco:#fffafc;--borde:#ffc2d1;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;min-height:100vh;font-family:'Quicksand',system-ui,sans-serif;
+    background:
+      radial-gradient(circle at 20% 10%,#fff5f8 0%,transparent 50%),
+      radial-gradient(circle at 80% 90%,#ffd6e5 0%,transparent 50%),
+      linear-gradient(160deg,#fff0f5 0%,#ffe4ec 50%,#ffd9e6 100%);
+    color:var(--texto);text-align:center;padding:20px 15px 60px;
+  }
+  #welcome-screen{position:fixed;inset:0;background:linear-gradient(160deg,#ffe4ec,#ffd9e6);display:none;flex-direction:column;justify-content:center;align-items:center;z-index:1000;}
+  #snow-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+  .gift-box{
+    width:150px;height:150px;
+    background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.4) 0%,transparent 50%),linear-gradient(135deg,#ff8fab 0%,#ffb6c1 50%,#ff8fab 100%);
+    border-radius:22px;position:relative;cursor:pointer;
+    box-shadow:0 20px 40px rgba(214,51,108,.45),inset 0 -8px 0 rgba(214,51,108,.18),inset 0 3px 0 rgba(255,255,255,.5);
+    animation:boxPulse 2s ease-in-out infinite;z-index:2;
+    user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  }
+  .gift-box::before{content:'';position:absolute;inset:0;border-radius:22px;background-image:radial-gradient(circle,rgba(255,255,255,.55) 1.5px,transparent 1.5px);background-size:18px 18px;pointer-events:none;opacity:.65;z-index:0;}
+  .gift-ribbon-v{position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);width:22px;background:linear-gradient(180deg,#d6336c,#ff8fab,#d6336c);z-index:1;box-shadow:0 0 12px rgba(214,51,108,.4);border-radius:2px;}
+  .gift-ribbon-h{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:22px;background:linear-gradient(90deg,#d6336c,#ff8fab,#d6336c);z-index:1;box-shadow:0 0 12px rgba(214,51,108,.4);border-radius:2px;}
+  .lid{position:absolute;top:-22px;left:-12px;right:-12px;height:38px;background:linear-gradient(180deg,#ff8fab,#d6336c);border-radius:10px 10px 4px 4px;z-index:3;box-shadow:0 6px 12px rgba(214,51,108,.5);}
+  .bow{position:absolute;top:-50px;left:50%;transform:translateX(-50%);font-size:3.4rem;line-height:1;filter:drop-shadow(0 6px 10px rgba(214,51,108,.5));pointer-events:none;}
+  .sparkle{position:absolute;font-size:1.1rem;pointer-events:none;animation:sparkleFloat 3s ease-in-out infinite;}
+  .sparkle:nth-of-type(1){top:-35px;left:-30px;animation-delay:0s;}
+  .sparkle:nth-of-type(2){top:-35px;right:-30px;animation-delay:.7s;}
+  .sparkle:nth-of-type(3){bottom:-35px;left:-30px;animation-delay:1.4s;}
+  .sparkle:nth-of-type(4){bottom:-35px;right:-30px;animation-delay:2.1s;}
+  @keyframes sparkleFloat{0%,100%{transform:scale(1) rotate(0);opacity:.6;}50%{transform:scale(1.3) rotate(20deg);opacity:1;}}
+  @keyframes boxPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.04);}}
+  .gift-box.nearly-open{box-shadow:0 20px 40px rgba(214,51,108,.65),0 0 45px rgba(255,143,171,.85),inset 0 -8px 0 rgba(214,51,108,.18),inset 0 3px 0 rgba(255,255,255,.5);}
+  .gift-box.open{animation:none;opacity:0;transition:opacity .8s .2s;pointer-events:none;}
+  .click-counter{margin-top:50px;text-align:center;z-index:2;max-width:300px;padding:0 20px;transition:opacity .4s;}
+  .counter-label{font-size:.9rem;color:var(--rosa-deep);font-weight:700;margin-bottom:8px;min-height:1.4em;}
+  .counter-value{font-size:1rem;color:var(--rosa-deep);font-weight:700;margin-bottom:8px;font-variant-numeric:tabular-nums;}
+  .counter-bar{height:10px;background:rgba(255,255,255,.7);border-radius:99px;overflow:hidden;border:1.5px solid var(--rosa-chicle);}
+  .counter-fill{height:100%;width:0%;background:linear-gradient(90deg,#ffb6c1,#d6336c);border-radius:99px;transition:width .15s ease;}
+
+  #modal-content.birthday-mode{max-height:85vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
+  #modal-content.birthday-mode .birthday-content{padding-bottom:32px;}
+  .birthday-stars{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:28px auto;}
+  .bday-memory-stats{display:flex;justify-content:space-between;gap:10px;margin:14px 0;color:#a63e65;font-weight:700;font-size:.88rem;}
+  .bday-memory-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:14px auto;max-width:340px;}
+  .bday-memory-card{position:relative;aspect-ratio:1;border:2px solid #ff8fab;border-radius:13px;background:linear-gradient(145deg,#ffb6c1,#fff0f5);font-size:1.7rem;cursor:pointer;box-shadow:0 4px 10px rgba(214,51,108,.12);transition:transform .18s,background .18s;}
+  .bday-memory-card:active{transform:scale(.95);}
+  .bday-memory-card .bday-memory-front{display:none;}
+  .bday-memory-card.revealed,.bday-memory-card.matched{background:#fff;border-color:#d6336c;}
+  .bday-memory-card.revealed .bday-memory-back,.bday-memory-card.matched .bday-memory-back{display:none;}
+  .bday-memory-card.revealed .bday-memory-front,.bday-memory-card.matched .bday-memory-front{display:inline;}
+  .bday-memory-card.matched{background:#ffe4ec;opacity:.8;}
+  .bday-memory-hint{text-align:center;min-height:2.5em;color:#a63e65;font-weight:600;font-size:.86rem;}
+  .birthday-star{font-size:2.4rem;color:#d6336c;background:#fff;border:2px solid #ff8fab;border-radius:16px;padding:12px 16px;}
+  .birthday-star:disabled{opacity:1;background:#ffe4ec;}
+  .mb-shell{position:relative;overflow:hidden;border-radius:18px;background:linear-gradient(180deg,#11172f 0%,#29345c 27%,#fff2f7 27%,#fff2f7 100%);padding:16px;color:#342333;}
+  .mb-night{height:74px;position:absolute;top:0;left:0;right:0;background:#11172f;border-radius:16px 16px 0 0;color:#fff;padding:8px 15px;}
+  .mb-night span{float:right;color:#fff0bd;font-size:2.8rem;line-height:1;}
+  .mb-intro,.mb-key{text-align:center;position:relative;padding:76px 8px 20px;}
+  .mb-intro h2,.mb-key h2{color:#96385e;}
+  .mb-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:12px 0;}
+  .mb-tabs button{border:1px solid #e4adc2;background:#fff;border-radius:9px;padding:9px 2px;font-size:.78rem;color:#80334f;}
+  .mb-tabs button.on{background:#a63e65;color:#fff;}
+  .mb-hint{text-align:center;color:#79566a;font-size:.88rem;}
+  .mb-card{background:#fff;border:1px solid #edc4d3;border-radius:12px;padding:12px;margin:10px 0;display:grid;gap:8px;}
+  .mb-card select,.mb-card input,.mb-card textarea{width:100%;border:1px solid #e5b6c8;border-radius:8px;padding:10px;background:#fffafd;color:#342333;font:inherit;}
+  .mb-card label{font-weight:700;color:#80334f;}
+  .mb-letter{display:block;width:100%;text-align:left;border:1px solid #e5b6c8;border-radius:12px;padding:12px;margin:9px 0;background:#fff;color:#80334f;}
+  .mb-letter span{display:block;color:#342333;font-weight:400;line-height:1.5;margin-top:9px;}
+  .mb-nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;}
+  .mb-nav .btn{flex:1;min-width:125px;}
+  .mb-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:16px 0;}
+  .mb-stats div{background:#fff;border:1px solid #edc4d3;border-radius:11px;padding:12px;text-align:center;font-size:.82rem;}
+  .mb-stats b{display:block;color:#a63e65;font-size:1.5rem;}
+  .mb-gold{font-size:5rem;filter:drop-shadow(0 0 15px #f5ce63);animation:mbGlow 1.8s ease-in-out infinite alternate;}
+  @keyframes mbGlow{from{filter:drop-shadow(0 0 4px #f5ce63)}to{filter:drop-shadow(0 0 23px #f5ce63)}}
+  .mb-game-options{display:grid;gap:9px;margin:14px 0;}
+  .mb-game-options .btn{white-space:normal;}
+
+</style>
+<style>
+  .welcome-letter{
+    position:absolute;max-width:90%;width:380px;background:#fffafc;
+    padding:30px 25px;border-radius:24px;border:3px solid var(--rosa-chicle);
+    box-shadow:0 20px 50px rgba(214,51,108,.3);
+    opacity:0;visibility:hidden;transform:translateY(20px);
+    transition:opacity .8s ease,visibility .8s ease,transform .8s ease;z-index:5;
+  }
+  .welcome-letter.show{opacity:1;visibility:visible;transform:translateY(0);}
+  .welcome-letter h1{font-family:'Pacifico',cursive;color:var(--rosa-deep);font-size:1.6rem;margin-top:0;}
+  .welcome-letter p{line-height:1.7;font-size:1rem;margin-bottom:20px;}
+  .welcome-letter button{background:var(--rosa-fuerte);color:white;border:none;padding:12px 30px;border-radius:99px;font-weight:700;font-size:1rem;cursor:pointer;box-shadow:0 6px 18px rgba(214,51,108,.3);}
+  #skipBtn{position:fixed;top:12px;right:12px;z-index:1010;background:var(--rosa-deep);color:#fff;border:none;padding:10px 16px;border-radius:99px;font-weight:700;font-size:.8rem;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.3);}
+  #debugPanel{position:fixed;bottom:8px;left:8px;z-index:1010;background:rgba(0,0,0,.85);color:#0f0;padding:10px 14px;border-radius:8px;font-family:monospace;font-size:.7rem;text-align:left;max-width:90%;line-height:1.5;pointer-events:none;}
+  .calendar-cover{display:block;width:min(100%,420px);max-height:260px;object-fit:cover;margin:0 auto 14px;border-radius:20px;border:3px solid var(--borde);box-shadow:0 10px 28px rgba(214,51,108,.18);}
+  .moños{font-size:1.4rem;letter-spacing:.5em;margin-bottom:8px;}
+  h1{font-family:'Pacifico',cursive;font-size:clamp(1.6rem,7vw,2.2rem);color:var(--rosa-deep);margin:10px 0 5px;text-shadow:2px 2px 0 #fff,4px 4px 8px rgba(214,51,108,.15);}
+  .sub{color:var(--texto-suave);font-size:.95rem;margin-bottom:22px;}
+  .countdown-bar{display:flex;gap:10px;max-width:460px;margin:0 auto 14px;}
+  .cd-item{flex:1;display:flex;align-items:center;gap:8px;padding:10px 12px;background:rgba(255,255,255,.75);border-radius:14px;border:1.5px solid var(--borde);}
+  .cd-emoji{font-size:1.4rem;}
+  .cd-label{font-size:.62rem;color:var(--texto-suave);text-transform:uppercase;}
+  .cd-value{font-size:.82rem;font-weight:700;color:var(--rosa-deep);}
+  .heart-bar{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;background:rgba(255,255,255,.75);border-radius:99px;border:1.5px solid var(--borde);margin-bottom:18px;}
+  .heart-icon{font-size:1.1rem;}
+  .heart-label{font-size:.8rem;color:var(--texto-suave);}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:460px;margin:22px auto;}
+  .door{aspect-ratio:1;background:var(--blanco);border:2px solid var(--borde);border-radius:16px;color:var(--rosa-deep);font-family:'Quicksand',sans-serif;font-weight:700;font-size:1.2rem;cursor:pointer;position:relative;transition:transform .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent;}
+  .door::after{content:'🎀';position:absolute;top:-8px;right:-6px;font-size:.9rem;}
+  .door:disabled{opacity:.45;cursor:not-allowed;background:#f5e6ec;}
+  .door.today{border-color:var(--rosa-fuerte);animation:brillo 2s infinite;}
+  .door:not(:disabled):active{transform:scale(.94);}
+  .door.opened{background:linear-gradient(160deg,#fff5f8,#ffe4ec);}
+  .door.opened::after{content:'💖';}
+  @keyframes brillo{0%,100%{box-shadow:0 0 0 3px #ffd6e5,0 0 15px rgba(255,143,171,.5);}50%{box-shadow:0 0 0 3px #ffd6e5,0 0 30px rgba(255,143,171,.9);}}
+  .door[data-day="22"]:not(:disabled){border-color:#ff4f8b;animation:birthdayDoorGlow 2.5s ease-in-out infinite;}
+  @keyframes birthdayDoorGlow{
+    0%,100%{box-shadow:0 0 15px 3px rgba(255,79,139,.4),0 10px 25px -5px rgba(255,182,193,.6),0 30px 45px -12px rgba(255,79,139,.5);}
+    50%{box-shadow:0 0 25px 6px rgba(255,79,139,.75),0 15px 35px -5px rgba(255,182,193,.85),0 40px 60px -12px rgba(255,79,139,.7);}
+  }
+  .door[data-day="24"]:not(:disabled){border-color:#e7c78c;animation:xmasDoorGlow 2.5s ease-in-out infinite;}
+  @keyframes xmasDoorGlow{
+    0%,100%{box-shadow:0 0 15px 3px rgba(231,199,140,.5),0 10px 25px -5px rgba(255,215,0,.6),0 30px 45px -12px rgba(231,199,140,.5);}
+    50%{box-shadow:0 0 25px 6px rgba(231,199,140,.85),0 15px 35px -5px rgba(255,215,0,.85),0 40px 60px -12px rgba(231,199,140,.75);}
+  }
+  .preview-badge{display:none;position:fixed;top:10px;left:10px;background:var(--rosa-deep);color:#fff;font-size:.7rem;padding:4px 10px;border-radius:99px;z-index:400;font-weight:700;}
+  .preview-badge.on{display:block;}
+</style>
+<style>
+  .env-overlay{position:fixed;inset:0;background:rgba(90,61,74,.65);display:none;justify-content:center;align-items:center;flex-direction:column;z-index:150;}
+  .env-overlay.show{display:flex;}
+  .env{width:200px;height:140px;position:relative;animation:envPop .5s cubic-bezier(.34,1.4,.64,1);}
+  @keyframes envPop{0%{transform:scale(.6) rotate(-8deg);opacity:0;}100%{transform:scale(1) rotate(0);opacity:1;}}
+  .env-body{position:absolute;inset:0;background:linear-gradient(160deg,#ffe4ec,#ffb6c1);border-radius:12px;box-shadow:0 20px 50px rgba(214,51,108,.45);}
+  .env-flap{position:absolute;top:0;left:0;right:0;height:62%;background:linear-gradient(160deg,#ff8fab,#d6336c);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top center;transition:transform .7s cubic-bezier(.34,1.4,.64,1);z-index:3;border-radius:12px 12px 0 0;}
+  .env.open .env-flap{transform:rotateX(180deg);}
+  .env-heart{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);font-size:1.8rem;z-index:4;animation:heartPulse 1.4s infinite;}
+  @keyframes heartPulse{0%,100%{transform:translate(-50%,-50%) scale(1);}50%{transform:translate(-50%,-50%) scale(1.2);}}
+  .env-hint{color:#fff;font-size:.78rem;margin-top:24px;letter-spacing:.1em;text-transform:uppercase;animation:hintPulse 1.5s infinite;}
+  @keyframes hintPulse{0%,100%{opacity:.5;}50%{opacity:1;}}
+  #modal{display:none;position:fixed;inset:0;background:rgba(90,61,74,.5);justify-content:center;align-items:center;z-index:100;padding:20px;}
+  #modal-content{background:linear-gradient(160deg,#fffafc,#ffe4ec);padding:28px 22px;border-radius:24px;max-width:420px;width:100%;border:3px solid var(--rosa-chicle);box-shadow:0 20px 50px rgba(214,51,108,.3);text-align:left;position:relative;max-height:85vh;overflow-y:auto;}
+  #modal-content h2{font-family:'Pacifico',cursive;color:var(--rosa-deep);margin:0 0 12px;font-size:1.4rem;text-align:center;}
+  #modal-content h3{color:var(--rosa-fuerte);margin:14px 0 8px;font-size:1.1rem;text-align:center;}
+  #modal-content p{line-height:1.7;margin:8px 0;color:var(--texto);font-size:.95rem;}
+  #modal-content img{width:100%;border-radius:14px;margin:12px 0;}
+  #modal-content .sig{text-align:right;font-style:italic;color:var(--rosa-deep);margin-top:16px;font-size:.9rem;}
+  #close{position:absolute;top:10px;right:14px;font-size:1.6rem;cursor:pointer;color:var(--rosa-deep);line-height:1;background:none;border:none;}
+  .nota{background:#fff5f8;border:2px dashed #ffb6c1;border-radius:16px;padding:16px 18px;margin:12px 0;position:relative;}
+  .nota::before{content:'💌';position:absolute;top:-14px;left:14px;background:#fff5f8;padding:0 6px;font-size:1.1rem;}
+  .mem-game{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0;}
+  .mem-card{aspect-ratio:1;border:2px solid var(--borde);background:transparent;border-radius:10px;cursor:pointer;position:relative;padding:0;transform-style:preserve-3d;transition:transform .35s;}
+  .mem-card .face{position:absolute;inset:0;display:grid;place-items:center;border-radius:8px;backface-visibility:hidden;font-size:1.4rem;}
+  .mem-card .face.front{background:linear-gradient(135deg,#ffb6c1,#ff8fab);color:#fff;font-weight:700;}
+  .mem-card .face.back{background:#fff5f8;transform:rotateY(180deg);}
+  .mem-card.flipped{transform:rotateY(180deg);}
+  .mem-card.matched{opacity:.55;pointer-events:none;}
+  .catch-game{position:relative;height:260px;margin:16px 0;background:#fff5f8;border-radius:16px;border:2px dashed var(--borde);overflow:hidden;}
+  .catch-info{text-align:center;font-size:.85rem;color:var(--texto-suave);margin-bottom:8px;}
+  .catch-heart{position:absolute;background:none;border:none;font-size:1.8rem;cursor:pointer;padding:4px;animation:heartAppear .3s,heartBob .8s infinite alternate;}
+  @keyframes heartAppear{from{transform:scale(0);}to{transform:scale(1);}}
+  @keyframes heartBob{from{transform:translateY(0);}to{transform:translateY(-6px);}}
+  .hearts-game-container{position:relative;height:300px;margin:16px 0;}
+  .floating-message-heart{position:absolute;font-size:2rem;cursor:pointer;animation:floatHeart 4s infinite alternate ease-in-out;transition:opacity .3s;-webkit-tap-highlight-color:transparent;}
+  @keyframes floatHeart{from{transform:translateY(0) rotate(-5deg);}to{transform:translateY(-30px) rotate(5deg);}}
+  .heart-message{position:absolute;background:#fffafc;padding:12px 18px;border-radius:18px;border:2px solid var(--rosa-chicle);font-size:.85rem;box-shadow:0 6px 20px rgba(214,51,108,.2);z-index:20;pointer-events:none;animation:msgFade 2.5s forwards;max-width:200px;}
+  @keyframes msgFade{0%{opacity:0;transform:translateY(10px);}15%{opacity:1;transform:translateY(0);}80%{opacity:1;}100%{opacity:0;transform:translateY(-20px);}}
+</style>
+<style>
+  .coupon{background:linear-gradient(135deg,#fff5f8,#ffe4ec);border:3px dashed var(--rosa-fuerte);border-radius:20px;padding:20px;margin:16px 0;text-align:center;position:relative;}
+  .coupon-title{font-family:'Pacifico',cursive;color:var(--rosa-deep);font-size:1.3rem;margin-bottom:8px;}
+  .coupon-code{background:#fff;border:2px dashed var(--borde);border-radius:10px;padding:10px;margin-top:12px;font-family:monospace;font-size:1.1rem;color:var(--rosa-deep);letter-spacing:.2em;}
+  .cinema-anim{font-size:2rem;margin:10px 0;animation:cinemaSpin 2s linear infinite;}
+  @keyframes cinemaSpin{from{transform:rotate(0);}to{transform:rotate(360deg);}}
+  .spotify-container{margin:16px 0;border-radius:16px;overflow:hidden;border:2px solid var(--borde);}
+  .btn{display:inline-block;margin:14px auto 0;padding:10px 22px;border:none;border-radius:99px;background:linear-gradient(135deg,#ffb6c1,#ff8fab);color:#fff;font-family:'Quicksand',sans-serif;font-weight:700;font-size:.85rem;cursor:pointer;box-shadow:0 6px 18px rgba(214,51,108,.3);}
+  .btn:active{transform:scale(.96);}
+  .preview-skip{display:block;width:100%;margin-top:12px;padding:8px;background:#fff5f8;border:1.5px dashed var(--borde);border-radius:10px;font-size:.75rem;color:var(--texto-suave);cursor:pointer;}
+  .win-text{text-align:center;font-family:'Pacifico',cursive;color:var(--rosa-deep);font-size:1.2rem;margin:16px 0;}
+  .confianza textarea{width:100%;min-height:110px;padding:12px 14px;border:2px dashed var(--borde);border-radius:14px;font-family:'Quicksand',sans-serif;font-size:.92rem;background:#fff5f8;color:var(--texto);resize:vertical;}
+  .confianza textarea:focus{outline:none;border-color:var(--rosa-fuerte);}
+  .confianza .saved{margin-top:10px;padding:10px 12px;background:#ffe4ec;border-radius:12px;font-size:.85rem;color:var(--rosa-deep);font-weight:600;text-align:center;}
+  .confianza .sendBtn{background:linear-gradient(135deg,#ff8fab,#d6336c);color:#fff;border:none;padding:11px 24px;border-radius:99px;font-weight:700;cursor:pointer;font-family:'Quicksand',sans-serif;font-size:.85rem;margin-top:10px;}
+  .eoa-item{background:#fff5f8;border:2px solid var(--borde);border-radius:14px;padding:12px 14px;margin:10px 0;text-align:left;}
+  .eoa-question{font-weight:700;color:var(--rosa-deep);font-size:.88rem;margin-bottom:8px;}
+  .eoa-options{display:flex;gap:8px;flex-wrap:wrap;}
+  .eoa-opt{flex:1;min-width:120px;padding:10px 8px;border-radius:10px;border:2px solid var(--borde);background:#fff;cursor:pointer;font-family:'Quicksand',sans-serif;font-size:.82rem;font-weight:600;color:var(--texto);transition:all .2s;}
+  .eoa-opt.selected{background:linear-gradient(135deg,#ffb6c1,#ff8fab);color:#fff;border-color:var(--rosa-fuerte);}
+  .eoa-result{margin-top:6px;font-size:.78rem;font-weight:700;padding:4px 8px;border-radius:8px;display:inline-block;}
+  .eoa-result.match{background:#e8f5e9;color:#2e7d32;}
+  .eoa-result.miss{background:#ffebee;color:#c62828;}
+  .preview-answers{background:#fff;border:2px dashed #4caf50;border-radius:14px;padding:14px;margin-top:14px;text-align:left;font-size:.85rem;}
+  .preview-answers h4{margin:0 0 10px;color:#2e7d32;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;}
+  .preview-answers .ans-item{padding:8px 0;border-bottom:1px dashed #e0e0e0;}
+  .preview-answers .ans-item:last-child{border-bottom:none;}
+  .preview-answers .ans-q{font-weight:700;color:#555;font-size:.8rem;margin-bottom:3px;}
+  .preview-answers .ans-a{color:#333;font-size:.85rem;}
+  .preview-answers .empty{color:#999;font-style:italic;}
+</style>
+<style>
+  .diff-wrap{position:relative;display:block;width:100%;max-width:100%;}
+  .diff-instruction{background:#fff5f8;border:2px solid var(--rosa-fuerte);border-radius:12px;padding:10px;margin:10px 0;font-weight:700;text-align:center;color:var(--rosa-deep);font-size:.88rem;}
+  .diff-wrap img{display:block;max-width:100%;border-radius:14px;border:2px solid var(--borde);}
+  .diff-spot{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:all .3s;display:grid;place-items:center;font-size:1.1rem;background:transparent;padding:0;}
+  .diff-spot:active{transform:scale(.9);}
+  .diff-spot.found{background:rgba(76,175,80,.35);border-color:#4caf50;}
+  .diff-spot.reveal{background:rgba(76,175,80,.55);border-color:#4caf50;animation:diffPulse 1s infinite;}
+  @keyframes diffPulse{0%,100%{box-shadow:0 0 0 0 rgba(76,175,80,.7);}50%{box-shadow:0 0 0 12px rgba(76,175,80,0);}}
+  .diff-counter{font-weight:700;color:var(--rosa-deep);margin:10px 0;font-size:.9rem;}
+  .lista-items{display:flex;flex-direction:column;gap:10px;margin:14px 0;}
+  .lista-item{display:flex;align-items:center;gap:14px;padding:14px 16px;background:#fff5f8;border-radius:14px;border:1.5px solid var(--borde);font-size:.92rem;text-align:left;animation:listaIn .5s backwards;}
+  .lista-item:nth-child(1){animation-delay:.05s;}
+  .lista-item:nth-child(2){animation-delay:.15s;}
+  .lista-item:nth-child(3){animation-delay:.25s;}
+  .lista-item:nth-child(4){animation-delay:.35s;}
+  .lista-item:nth-child(5){animation-delay:.45s;}
+  .lista-item:nth-child(6){animation-delay:.55s;}
+  .lista-item:nth-child(7){animation-delay:.65s;}
+  @keyframes listaIn{from{opacity:0;transform:translateX(-20px);}to{opacity:1;transform:translateX(0);}}
+  .lista-icon{font-size:1.8rem;flex-shrink:0;}
+  .wall-preview{width:100%;max-width:260px;margin:14px auto;border-radius:16px;border:3px solid var(--rosa-chicle);display:block;box-shadow:0 10px 30px rgba(214,51,108,.3);}
+  .sentidos-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0;}
+  .sentido-card{aspect-ratio:1;perspective:800px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .sentido-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s;}
+  .sentido-card.flipped .sentido-inner{transform:rotateY(180deg);}
+  .sentido-front,.sentido-back{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:12px;text-align:center;}
+  .sentido-front{background:linear-gradient(135deg,#ffb6c1,#ff8fab);color:#fff;}
+  .sentido-front .em{font-size:2rem;margin-bottom:6px;}
+  .sentido-front .lbl{font-size:.85rem;font-weight:700;}
+  .sentido-back{background:#fff5f8;color:var(--texto);transform:rotateY(180deg);border:2px solid var(--borde);font-size:.75rem;line-height:1.4;}
+  .preg-item{background:#fff5f8;border-radius:14px;border:2px solid var(--borde);padding:14px;margin:10px 0;text-align:left;}
+  .preg-q{font-weight:700;color:var(--rosa-deep);font-size:.9rem;margin-bottom:8px;}
+  .preg-item input,.preg-item textarea{width:100%;padding:10px 12px;border:1.5px solid var(--borde);border-radius:10px;font-family:'Quicksand',sans-serif;font-size:.85rem;background:#fff;color:var(--texto);}
+  .preg-item input:focus,.preg-item textarea:focus{outline:none;border-color:var(--rosa-fuerte);}
+  .preg-item .answer-reveal{margin-top:10px;padding:10px 12px;background:#ffe4ec;border-radius:10px;font-size:.82rem;color:var(--rosa-deep);}
+  .preg-item .answer-reveal strong{display:block;margin-bottom:4px;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;}
+  .reflexion{text-align:center;padding:10px 4px;}
+  .reflexion p{line-height:1.85;font-size:.95rem;margin:12px 0;}
+  .reflexion .heart-divider{font-size:1.4rem;margin:16px 0;opacity:.7;}
+</style>
+<style>
+  .color-canvas-wrap{position:relative;display:flex;justify-content:center;margin:12px 0;}
+  .color-canvas-wrap canvas{display:block;max-width:100%;border-radius:14px;border:2px solid var(--borde);touch-action:none;cursor:crosshair;background:#fff;}
+  .color-tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0;}
+  .color-swatch{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--borde);cursor:pointer;transition:transform .15s;}
+  .color-swatch.selected{box-shadow:0 0 0 3px var(--rosa-deep);transform:scale(1.1);}
+  .color-brush-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:8px 0;font-size:.82rem;color:var(--texto-suave);}
+  .bottle-stage{position:relative;height:200px;display:flex;justify-content:center;align-items:center;margin:10px 0;}
+  .bottle{font-size:5rem;cursor:pointer;user-select:none;transition:transform .4s;animation:bottleFloat 3s ease-in-out infinite;filter:drop-shadow(0 10px 20px rgba(214,51,108,.3));}
+  @keyframes bottleFloat{0%,100%{transform:translateY(0) rotate(-4deg);}50%{transform:translateY(-12px) rotate(4deg);}}
+  .bottle.opened{animation:none;transform:scale(0) rotate(180deg);opacity:0;}
+  .bottle-hint{text-align:center;font-size:.8rem;color:var(--texto-suave);margin-top:6px;}
+  .bottle-message{background:#fff5f8;border:2px dashed var(--borde);border-radius:16px;padding:18px;margin:12px 0;opacity:0;transform:translateY(20px);transition:all .8s ease;text-align:left;line-height:1.75;font-size:.92rem;}
+  .bottle-message.show{opacity:1;transform:translateY(0);}
+  .emergency-btn{display:block;margin:20px auto;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#ff6b9d,#d6336c);color:#fff;border:4px solid #ffd6e5;cursor:pointer;font-family:'Pacifico',cursive;font-size:.95rem;box-shadow:0 15px 40px rgba(214,51,108,.5),0 0 0 8px rgba(255,182,193,.25);transition:transform .2s,box-shadow .3s;-webkit-tap-highlight-color:transparent;padding:8px;line-height:1.2;}
+  .emergency-btn:active{transform:scale(.92);}
+  .emergency-btn::before{content:'🚨';display:block;font-size:2rem;margin-bottom:4px;}
+  .emergency-out{margin:16px 0;padding:20px;border-radius:16px;background:linear-gradient(135deg,#fff5f8,#ffe4ec);border:2px solid var(--rosa-chicle);font-family:'Pacifico',cursive;font-size:1.1rem;color:var(--rosa-deep);min-height:70px;display:flex;align-items:center;justify-content:center;text-align:center;transition:transform .3s;}
+  .emergency-out.bump{animation:emBump .5s;}
+  @keyframes emBump{0%,100%{transform:scale(1);}50%{transform:scale(1.06);}}
+  .constelacion{position:relative;height:360px;margin:16px 0;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 30% 20%,#2a2a5e 0%,#0f0f2e 60%,#060618 100%);border:2px solid #3a3a7a;box-shadow:inset 0 0 60px rgba(0,0,0,.5);}
+  .const-star{position:absolute;background:none;border:none;font-size:1.8rem;color:#fff;cursor:pointer;padding:0;filter:drop-shadow(0 0 6px #fff);transition:all .3s;-webkit-tap-highlight-color:transparent;}
+  .const-star:hover,.const-star.active{color:#ffd700;filter:drop-shadow(0 0 14px #ffd700);transform:scale(1.4) rotate(20deg);}
+  .const-msg{position:absolute;background:rgba(255,255,255,.97);color:var(--texto);padding:8px 14px;border-radius:14px;font-size:.75rem;font-weight:700;pointer-events:none;transform:translate(-50%,-130%);white-space:nowrap;z-index:5;opacity:0;transition:opacity .3s,transform .3s;box-shadow:0 8px 24px rgba(0,0,0,.4);border:1.5px solid var(--rosa-chicle);}
+  .const-msg.show{opacity:1;transform:translate(-50%,-150%);}
+  .const-hint{text-align:center;font-size:.8rem;color:var(--texto-suave);margin-top:8px;}
+  .rank-list{list-style:none;padding:0;margin:14px 0;}
+  .rank-item{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#fff5f8;border:1.5px solid var(--borde);border-radius:12px;margin:6px 0;cursor:grab;font-size:.88rem;text-align:left;transition:background .2s,transform .2s;user-select:none;-webkit-user-select:none;touch-action:none;}
+  .rank-item.dragging{background:linear-gradient(135deg,#ffb6c1,#ff8fab);color:#fff;transform:scale(1.03);box-shadow:0 10px 25px rgba(214,51,108,.4);z-index:10;position:relative;}
+  .rank-item .rank-num{font-family:'Pacifico',cursive;color:var(--rosa-deep);min-width:24px;font-size:1.1rem;}
+  .rank-item.dragging .rank-num{color:#fff;}
+  .rank-item .rank-grip{color:var(--borde);margin-left:auto;font-size:1.2rem;letter-spacing:-3px;}
+  .rank-hint{font-size:.78rem;color:var(--texto-suave);text-align:center;margin-bottom:10px;}
+  .tm-tabs{display:flex;gap:6px;margin:14px 0;}
+  .tm-tab{flex:1;padding:10px 6px;border:2px solid var(--borde);background:#fff;border-radius:12px;cursor:pointer;font-family:'Quicksand',sans-serif;font-weight:700;font-size:.82rem;color:var(--texto-suave);transition:all .25s;}
+  .tm-tab.active{background:linear-gradient(135deg,#ffb6c1,#ff8fab);color:#fff;border-color:var(--rosa-fuerte);box-shadow:0 6px 16px rgba(214,51,108,.3);}
+  .tm-content{background:#fff5f8;border:2px dashed var(--borde);border-radius:16px;padding:16px;text-align:left;font-size:.9rem;line-height:1.7;min-height:180px;}
+  .tm-content p{margin:8px 0;}
+  .tm-icon{font-size:2.4rem;display:block;text-align:center;margin-bottom:8px;}
+</style>
+<style>
+  #modal-content.birthday-mode{
+    background:
+      radial-gradient(circle at 20% 20%,#fff 0%,transparent 40%),
+      radial-gradient(circle at 80% 80%,#fff 0%,transparent 40%),
+      linear-gradient(160deg,#ffd6e5 0%,#ffb6c1 40%,#ff8fab 70%,#ff4f8b 100%);
+    border:4px solid #ff4f8b;overflow:hidden;
+    box-shadow:0 30px 70px rgba(255,79,139,.6),0 0 100px rgba(255,79,139,.3);
+  }
+  #modal-content.birthday-mode::before{
+    content:'';position:absolute;inset:0;
+    background-image:
+      radial-gradient(circle,#fff 2px,transparent 2px),
+      radial-gradient(circle,#ffd6e5 2px,transparent 2px),
+      radial-gradient(circle,#ff4f8b 1.5px,transparent 1.5px);
+    background-size:40px 40px,60px 60px,80px 80px;
+    background-position:0 0,20px 20px,40px 40px;
+    opacity:.5;pointer-events:none;z-index:0;
+    animation:bdayBgMove 20s linear infinite;
+  }
+  @keyframes bdayBgMove{from{background-position:0 0,20px 20px,40px 40px;}to{background-position:200px 200px,240px 240px,280px 280px;}}
+  #modal-content.birthday-mode .birthday-content{position:relative;z-index:2;}
+  #modal-content.birthday-mode .bday-title{
+    font-family:'Pacifico',cursive;font-size:1.9rem;
+    background:linear-gradient(135deg,#ff4f8b,#d6336c,#ff4f8b,#d6336c);
+    background-size:200% 200%;
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:bdayPulse 2s ease-in-out infinite,bdayGradient 4s ease-in-out infinite;
+    margin:0 0 14px;text-align:center;
+    filter:drop-shadow(0 2px 8px rgba(255,79,139,.5));
+  }
+  @keyframes bdayGradient{0%,100%{background-position:0% 50%;}50%{background-position:100% 50%;}}
+  @keyframes bdayPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.05);}}
+  .cake-stage{position:relative;display:flex;flex-direction:column;align-items:center;margin:16px 0;padding:10px;}
+  .candles-row{display:flex;gap:6px;margin-bottom:-16px;z-index:2;position:relative;}
+  .cake-emoji{font-size:5rem;filter:drop-shadow(0 10px 20px rgba(214,51,108,.5));animation:cakeBounce 1.5s ease-in-out infinite;}
+  @keyframes cakeBounce{0%,100%{transform:translateY(0) rotate(-5deg);}50%{transform:translateY(-12px) rotate(5deg);}}
+  .candle{background:none;border:none;font-size:2rem;cursor:pointer;padding:4px;transition:transform .2s,filter .3s;-webkit-tap-highlight-color:transparent;animation:candleFlicker 0.8s ease-in-out infinite alternate;}
+  .candle:nth-child(2n){animation-delay:.2s;}
+  .candle:nth-child(3n){animation-delay:.4s;}
+  @keyframes candleFlicker{from{filter:drop-shadow(0 0 8px rgba(255,215,0,.8));}to{filter:drop-shadow(0 0 16px rgba(255,215,0,1));}}
+  .candle:active{transform:scale(.85);}
+  .candle.out{animation:none;filter:none;opacity:.3;cursor:default;transform:scale(.8);}
+  .cake-counter{font-family:'Pacifico',cursive;font-size:1rem;color:#d6336c;margin:14px 0;text-align:center;font-weight:700;}
+  .bday-balloon{position:absolute;font-size:2.2rem;pointer-events:none;z-index:1;animation:balloonFloat 6s ease-in-out infinite;}
+  @keyframes balloonFloat{0%,100%{transform:translateY(0) rotate(-5deg);}50%{transform:translateY(-30px) rotate(5deg);}}
+  .confetti-piece{position:fixed;width:8px;height:14px;pointer-events:none;z-index:200;will-change:transform,opacity;}
+  #modal-content.xmas-mode{
+    background:
+      radial-gradient(circle at 20% 20%,#fff 0%,transparent 50%),
+      radial-gradient(circle at 80% 80%,#fff 0%,transparent 50%),
+      linear-gradient(160deg,#fef5e7 0%,#fce4b8 40%,#e7c78c 100%);
+    border:4px solid #e7c78c;overflow:hidden;position:relative;
+    box-shadow:0 30px 70px rgba(231,199,140,.6),0 0 100px rgba(231,199,140,.3);
+  }
+  #modal-content.xmas-mode .xmas-content{position:relative;z-index:2;}
+  #xmas-snow{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden;}
+  .mini-show-overlay{position:absolute;inset:0;background:linear-gradient(160deg,#1a0a1e 0%,#2a0f30 40%,#3d1538 100%);border-radius:22px;display:flex;justify-content:center;align-items:center;flex-direction:column;z-index:20;overflow:hidden;padding:30px 20px;opacity:1;transition:opacity .5s;}
+  .mini-show-stars{position:absolute;inset:0;pointer-events:none;}
+  .mini-show-star{position:absolute;color:#ffd6e5;animation:starTwinkle 2s ease-in-out infinite;font-size:10px;}
+  @keyframes starTwinkle{0%,100%{opacity:.3;transform:scale(.8);}50%{opacity:1;transform:scale(1.2);}}
+  .mini-show-msg{position:relative;z-index:2;font-family:'Pacifico',cursive;font-size:1.5rem;color:#ffd6e5;text-align:center;padding:0 20px;opacity:0;transform:translateY(20px);transition:opacity .6s ease,transform .6s ease;line-height:1.4;text-shadow:0 0 20px rgba(255,214,229,.5);}
+  .mini-show-msg.show{opacity:1;transform:translateY(0);}
+  .mini-show-msg.final{color:#fff;font-size:1.7rem;}
+  .mini-show-skip{position:absolute;top:12px;right:12px;z-index:5;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:.7rem;padding:6px 12px;border-radius:99px;cursor:pointer;font-family:'Quicksand',sans-serif;backdrop-filter:blur(6px);}
+  .mini-show-skip:active{transform:scale(.94);}
+  .mini-show-heart{position:relative;z-index:2;font-size:3rem;margin:16px 0;filter:drop-shadow(0 0 20px rgba(255,79,139,.8));animation:heartBeat 1s ease-in-out infinite;opacity:0;transition:opacity .5s;}
+  .mini-show-heart.show{opacity:1;}
+  @keyframes heartBeat{0%,100%{transform:scale(1);}50%{transform:scale(1.15);}}
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;}
+  }
+
+/* ===== DÍA 24: LA ÚLTIMA PÁGINA ===== */
+#modal-content.final-mode{width:min(980px,96vw);max-width:980px;max-height:94vh;overflow:auto;background:linear-gradient(145deg,#fffaf5,#fff0f5 55%,#f8e8f0);border:2px solid #d7b56d;box-shadow:0 25px 80px rgba(99,47,75,.32);padding:clamp(18px,3vw,34px);}
+#modal-content.final-mode #close{z-index:50;background:#8b4262;color:#fff;}
+.final-wrap{position:relative;color:#654354;text-align:center;min-height:420px;}
+.final-kicker{letter-spacing:.22em;text-transform:uppercase;color:#b18a4b;font-size:.68rem;font-weight:700;}
+.final-title{font-family:'Pacifico',cursive;color:#a84f76;font-size:clamp(1.7rem,5vw,2.8rem);line-height:1.25;margin:12px 0;text-shadow:0 2px #fff;}
+.final-sub{max-width:650px;margin:0 auto 22px;line-height:1.8;color:#8b6675;}
+.final-btn,.final-btn-secondary{border:0;border-radius:999px;padding:12px 20px;background:linear-gradient(135deg,#d8b66f,#f2d99d);color:#593e37;font:700 .88rem 'Quicksand',sans-serif;cursor:pointer;box-shadow:0 8px 22px #d7b56d44;margin:6px;}
+.final-btn-secondary{background:#fff8fb;border:1px solid #e7bfd0;color:#94516e;box-shadow:none;}
+.final-btn:disabled{opacity:.45;cursor:not-allowed;}
+.final-door{width:min(280px,75vw);height:270px;margin:20px auto;background:linear-gradient(100deg,#8d4965,#b86d87 45%,#713b56);border:8px solid #d5b36d;border-radius:145px 145px 12px 12px;box-shadow:inset 0 0 0 3px #f5dfaa,0 18px 45px #75435b55;display:grid;place-items:center;position:relative;transition:transform 1s,opacity 1s;}
+.final-door:before{content:'';position:absolute;inset:12px;border:1px solid #f4d99b;border-radius:130px 130px 5px 5px;}
+.final-key{font-size:4.2rem;filter:drop-shadow(0 5px 10px #f9d98b);animation:keyFloat 2s ease-in-out infinite;z-index:1;}
+@keyframes keyFloat{50%{transform:translateY(-9px) rotate(-8deg)}}
+.final-door.opened{transform:perspective(700px) rotateY(-72deg);transform-origin:left center;opacity:.25;}
+.final-door.opened .final-key{transform:translate(70px,0) rotate(90deg) scale(.35);opacity:0;transition:transform .65s ease,opacity .65s ease;}
+.final-book{animation:finalPageIn .55s ease both;}
+@keyframes finalPageIn{from{opacity:0;transform:perspective(900px) rotateY(-7deg) translateX(18px)}to{opacity:1;transform:perspective(900px) rotateY(0) translateX(0)}}
+.final-book{max-width:760px;margin:20px auto;background:#fffaf0;border:1px solid #d9bd85;border-radius:12px;padding:clamp(18px,4vw,38px);box-shadow:0 18px 45px #81566b22;position:relative;overflow:hidden;}
+.final-book:before{content:'';position:absolute;left:24px;top:0;bottom:0;width:1px;background:#e7c9b6;opacity:.8;}
+.final-book h3{font-family:Georgia,serif;color:#9d5a72;font-size:clamp(1.15rem,3vw,1.65rem);margin:4px 0 18px;}
+.final-book p{font:1rem/1.95 Georgia,serif;text-align:left;white-space:pre-line;margin:0;color:#624b4d;}
+.final-page-number{margin-top:20px;color:#b28d55;font:italic .85rem Georgia,serif;}
+.final-book-nav{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:15px 0;}
+.final-dots{display:flex;justify-content:center;gap:8px;margin:14px;}
+.final-dot{width:9px;height:9px;border-radius:50%;background:#e7cbd5;}.final-dot.active{background:#b56a87;box-shadow:0 0 0 4px #f5e2ea;}
+.final-progress{height:8px;background:#f0dce4;border-radius:99px;overflow:hidden;max-width:480px;margin:12px auto;}.final-progress span{display:block;height:100%;background:linear-gradient(90deg,#d8b66f,#c36c91);transition:width .3s;}
+.final-question{background:#fffafd;border:1px solid #ecd2dd;border-radius:14px;padding:15px;margin:12px 0;text-align:left;}
+.final-question label{display:block;font-weight:700;color:#91536d;margin-bottom:8px;}
+.final-question textarea,.final-field{width:100%;border:1px solid #e5c6d3;border-radius:10px;padding:11px;background:#fff;color:#654354;font: .95rem 'Quicksand',sans-serif;resize:vertical;}
+.final-contract{max-width:800px;margin:18px auto;text-align:left;}
+.final-clause{background:#fffafd;border:1px solid #ead1dc;border-radius:13px;padding:14px;margin:10px 0;}
+.final-clause h4{margin:0 0 7px;color:#9a5571;font-size:1rem;}.final-clause p{margin:0 0 10px;line-height:1.65;color:#684f5b;}
+.final-check{display:flex;align-items:center;gap:9px;color:#8c526d;font-weight:700;font-size:.88rem;}.final-check input{width:19px;height:19px;accent-color:#b45f82;}
+.final-sign-wrap{background:#fff;border:1px dashed #c99aab;border-radius:14px;padding:12px;margin:12px 0;}
+#finalSignature{width:100%;height:170px;display:block;touch-action:none;background:repeating-linear-gradient(#fff 0,#fff 41px,#f4e7eb 42px);border-radius:8px;}
+.final-stage{min-height:390px;background:radial-gradient(circle at center,#64365f,#21162e 75%);border-radius:18px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:25px;}
+.final-stage .stage-message{font-family:'Pacifico',cursive;font-size:clamp(1.4rem,5vw,2.3rem);color:#ffe6f1;text-shadow:0 0 20px #ff8fc5;z-index:2;max-width:90%;}
+.final-stage .stage-heart{font-size:4rem;filter:drop-shadow(0 0 20px #ff8ac6);animation:heartBeat 1.2s infinite;z-index:2;}
+.final-firework{position:absolute;font-size:1.4rem;animation:firework 2.8s ease-out infinite;opacity:0;}.final-firework:nth-child(2){left:15%;top:18%;animation-delay:.3s}.final-firework:nth-child(3){right:15%;top:25%;animation-delay:.8s}.final-firework:nth-child(4){left:30%;bottom:12%;animation-delay:1.3s}.final-firework:nth-child(5){right:28%;bottom:15%;animation-delay:1.8s}
+@keyframes firework{0%{transform:scale(.2);opacity:0}35%{transform:scale(1.4);opacity:1}100%{transform:scale(.4) translateY(-35px);opacity:0}}
+.final-letter{background:#fffaf0;border:1px solid #d9bd85;border-radius:8px;padding:clamp(20px,5vw,45px);max-width:720px;margin:18px auto;box-shadow:0 18px 45px #81566b22;text-align:left;}
+.final-letter p{font:1.03rem/2 Georgia,serif;color:#604950;white-space:pre-line;}
+.final-panel{background:#fffafd;border:1px solid #ead1dc;border-radius:14px;padding:16px;margin:12px auto;text-align:left;max-width:760px;}
+.final-small{font-size:.8rem;color:#9b7b88;line-height:1.6;}
+@media(max-width:560px){#modal-content.final-mode{padding:15px 12px}.final-door{height:230px}.final-book:before{left:14px}.final-question{padding:12px}.final-stage{min-height:330px}}
+
+</style>
+</head>
+<body>
+
+<div id="welcome-screen">
+  <canvas id="snow-canvas"></canvas>
+  <div class="gift-box" id="giftBox">
+    <div class="gift-ribbon-v"></div>
+    <div class="gift-ribbon-h"></div>
+    <div class="lid"><div class="bow">🎀</div></div>
+    <span class="sparkle">✨</span>
+    <span class="sparkle">💫</span>
+    <span class="sparkle">✨</span>
+    <span class="sparkle">💫</span>
+  </div>
+  <div class="click-counter" id="clickCounter">
+    <div class="counter-label" id="hintText">Toca la cajita para abrirla 💕</div>
+    <div class="counter-value"><span id="clickCount">0</span> / 99</div>
+    <div class="counter-bar"><div class="counter-fill" id="clickFill"></div></div>
+  </div>
+  <div class="welcome-letter" id="welcomeLetter">
+    <h1>Para ti 💕</h1>
+    <p>Quería preparar algo diferente para ti, algo tan especial y único como tú ❤️. Tal vez no pueda estar contigo físicamente todos los días, pero quería encontrar una manera de hacerte llegar un pequeño detalle cada día. Espero que disfrutes cada sorpresa tanto como yo disfruté preparándolas.</p>
+    <button id="startBtn">Ver mi calendario 🎀</button>
+  </div>
+</div>
+
+<div id="main-content" style="display:none">
+  <div class="preview-badge" id="badge">👀 MODO PREVIEW</div>
+  <img class="calendar-cover" src="Fotos/portada.jpg" alt="Portada del calendario" loading="eager">
+  <div class="moños">🎀 🎄 🎀</div>
+  <h1>24 días para ti 💕</h1>
+  <p class="sub">Una ventana cada día, hasta Navidad.</p>
+  <div class="countdown-bar">
+    <div class="cd-item"><span class="cd-emoji">🎄</span><div><div class="cd-label">Para Navidad</div><div class="cd-value" id="cdNav">--</div></div></div>
+    <div class="cd-item"><span class="cd-emoji">🎁</span><div><div class="cd-label">Próxima sorpresa</div><div class="cd-value" id="cdNext">--</div></div></div>
+  </div>
+  <div class="heart-bar" id="heartBar"><span class="heart-icon">💖</span><span><strong id="heartCount">0</strong> <span class="heart-label">sorpresas descubiertas</span></span></div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<div id="modal"><div id="modal-content"><button id="close">&times;</button><div id="texto-dia"></div></div></div>
+
+<div class="env-overlay" id="envOverlay">
+  <div class="env" id="env"><div class="env-body"></div><div class="env-flap"></div><div class="env-heart">💖</div></div>
+  <div class="env-hint">Toca para abrir</div>
+</div>
+
+<script>
+/* ============================================================
+   CONFIG
+   ============================================================ */
+const YEAR = 2026;
+const TZ = 'America/Mexico_City';
+const PREVIEW_KEY = 'kitty2026';
+const SIGNATURE = 'Te Amo. ❤️';
+const WELCOME_KEY = 'adviento_welcome_' + YEAR;
+const BOX_CLICKS_NEEDED = 99;
+
+let calendarInit = false;
+let snowStopped = false;
+
+const params = new URLSearchParams(location.search);
+const DEBUG = params.get('debug') === '1';
+const PREVIEW = params.get('preview') === PREVIEW_KEY;
+
+if (params.get('reset') === '1') { try { localStorage.removeItem(WELCOME_KEY); } catch(e){} }
+
+let welcomeDone = false;
+try { welcomeDone = localStorage.getItem(WELCOME_KEY) === 'true'; } catch(e){}
+
+function showDebug(msg){
+  if (!DEBUG) return;
+  let panel = document.getElementById('debugPanel');
+  if (!panel){ panel = document.createElement('div'); panel.id = 'debugPanel'; document.body.appendChild(panel); }
+  panel.innerHTML += '<br>' + msg;
+}
+
+if (DEBUG){
+  const skip = document.createElement('button');
+  skip.id = 'skipBtn';
+  skip.textContent = '⏭ SALTAR AL CALENDARIO';
+  skip.onclick = () => {
+    document.getElementById('welcome-screen').style.display = 'none';
+    snowStopped = true;
+    document.getElementById('main-content').style.display = 'block';
+    try { initCalendar(); } catch(e){ showDebug('initCalendar err: ' + e.message); }
+  };
+  document.body.appendChild(skip);
+  showDebug('DEBUG ON · welcomeDone=' + welcomeDone);
+}
+
+/* ============================================================
+   NIEVE
+   ============================================================ */
+function startSnow(){
+  const canvas = document.getElementById('snow-canvas');
+  if (!canvas){ showDebug('no canvas'); return; }
+  let ctx;
+  try { ctx = canvas.getContext('2d'); } catch(e){ ctx = null; }
+  if (!ctx){ showDebug('no ctx'); return; }
+  let w=0,h=0,flakes=[];
+  function resize(){ w=canvas.width=window.innerWidth; h=canvas.height=window.innerHeight; }
+  function make(){ const n=Math.min(60,Math.round(w/18)); flakes=Array.from({length:n},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2+0.5,s:Math.random()*0.5+0.2,d:Math.random()*Math.PI*2})); }
+  function tick(){
+    if (snowStopped) return;
+    try{
+      ctx.clearRect(0,0,w,h);
+      for (const f of flakes){
+        f.y+=f.s; f.d+=0.01; f.x+=Math.sin(f.d)*0.3;
+        if (f.y>h+5){ f.y=-5; f.x=Math.random()*w; }
+        ctx.beginPath(); ctx.fillStyle='rgba(255,255,255,0.8)'; ctx.arc(f.x,f.y,f.r,0,Math.PI*2); ctx.fill();
+      }
+    } catch(e){ showDebug('tick err: '+e.message); return; }
+    requestAnimationFrame(tick);
+  }
+  resize(); make(); tick();
+  window.addEventListener('resize', () => { resize(); make(); });
+}
+
+/* ============================================================
+   RITUAL 99 CLICS
+   ============================================================ */
+function setupWelcomeRitual(){
+  const giftBox = document.getElementById('giftBox');
+  const clickCountEl = document.getElementById('clickCount');
+  const clickFillEl = document.getElementById('clickFill');
+  const hintEl = document.getElementById('hintText');
+  const counter = document.getElementById('clickCounter');
+  const letter = document.getElementById('welcomeLetter');
+  const startBtn = document.getElementById('startBtn');
+  const welcomeScreen = document.getElementById('welcome-screen');
+  const mainContent = document.getElementById('main-content');
+
+  if (!giftBox){ showDebug('NO giftBox'); return; }
+  showDebug('ritual ready');
+
+  let clicks = 0;
+  let opened = false;
+  let lastPointerUp = 0;
+
+  function getHint(pct){
+    if (pct < 0.15) return 'Toca la cajita para abrirla 💕';
+    if (pct < 0.35) return 'Sigue 💕';
+    if (pct < 0.55) return 'Vas bien princesa 🎀';
+    if (pct < 0.75) return 'Ya casi mi vida ✨';
+    if (pct < 0.90) return '¡Un poquito más! 💖';
+    return '¡Ya casi lo logras! 🌟';
+  }
+
+  function handleTap(e){
+    if (e.type === 'click' && Date.now() - lastPointerUp < 250) return;
+    if (e.type === 'pointerup') lastPointerUp = Date.now();
+    if (opened) return;
+    clicks++;
+    try { if (clickCountEl) clickCountEl.textContent = clicks; } catch(err){}
+    const pct = Math.min(1, clicks / BOX_CLICKS_NEEDED);
+    try { if (clickFillEl) clickFillEl.style.width = (pct*100)+'%'; } catch(err){}
+    try { if (hintEl) hintEl.textContent = getHint(pct); } catch(err){}
+    try { giftBox.animate([{transform:'rotate(0deg) scale(1)'},{transform:'rotate(-4deg) scale(1.08)'},{transform:'rotate(4deg) scale(1.08)'},{transform:'rotate(0deg) scale(1)'}],{duration:160,easing:'ease-out'}); } catch(err){}
+    try { if (navigator.vibrate) navigator.vibrate(12); } catch(err){}
+    if (clicks >= 88){ try { giftBox.classList.add('nearly-open'); } catch(err){} }
+    if (clicks >= BOX_CLICKS_NEEDED){ opened = true; openBox(); }
+  }
+
+  function openBox(){
+    showDebug('OPEN BOX');
+    try { giftBox.classList.remove('nearly-open'); } catch(e){}
+    try { giftBox.classList.add('open'); } catch(e){}
+    try { if (counter){ counter.style.opacity='0'; setTimeout(()=>{counter.style.display='none';},400); } } catch(e){}
+    setTimeout(() => { try { if (letter) letter.classList.add('show'); } catch(e){} }, 400);
+    try { localStorage.setItem(WELCOME_KEY, 'true'); } catch(e){}
+  }
+
+  giftBox.addEventListener('click', handleTap);
+  giftBox.addEventListener('pointerup', handleTap);
+
+  if (startBtn){
+    startBtn.addEventListener('click', () => {
+      try { welcomeScreen.style.display = 'none'; } catch(e){}
+      snowStopped = true;
+      try { mainContent.style.display = 'block'; } catch(e){}
+      try { initCalendar(); } catch(e){ showDebug('initCalendar err: ' + e.message); }
+    }, { once: true });
+  }
+}
+
+/* ============================================================
+   ARRANQUE
+   ============================================================ */
+try {
+  if (welcomeDone){
+    document.getElementById('welcome-screen').style.display = 'none';
+    document.getElementById('main-content').style.display = 'block';
+    snowStopped = true;
+    initCalendar();
+  } else {
+    document.getElementById('welcome-screen').style.display = 'flex';
+    try { setupWelcomeRitual(); } catch(e){ showDebug('RITUAL ERROR: ' + e.message); }
+    setTimeout(() => { try { startSnow(); } catch(e){ showDebug('SNOW ERROR: ' + e.message); } }, 50);
+  }
+} catch(e){ showDebug('BOOT ERROR: ' + e.message); }
+/* ============================================================
+   CALENDARIO
+   ============================================================ */
+function initCalendar(){
+  if (calendarInit) return;
+  calendarInit = true;
+
+  const DIAS = [
+    // 1 — BIENVENIDA
+    { emoji:'🎀', title:'Bienvenida', text:`Este calendario es un pedacito de mí para ti.\nCada ventana es un detalle, un pensamiento, un 'Te Amo ❤️'.\n\nÁbrelas en orden, sin prisa.`, signature: SIGNATURE },
+
+    // 2 — CONFIANZA
+    {
+      emoji:'💗', title:'Confianza', type:'minijuego2', signature: SIGNATURE,
+      text:`Hazme una pregunta. Dime si necesitas algo.\nSi hay algo que te molesta, te incomoda o te causa inseguridad.\nCuéntame un secreto. Algo que no te atreves a decirme.\nUn deseo. Una fantasía. Cualquier cosa que no puedas decirme directamente.\n\nCuando lo hagas, no te diré ni mencionaré nada.\nSolo haré que sea realidad para ti ❤️`
+    },
+
+    // 3 — NOTA CORTA
+    { emoji:'💌', title:'Una nota corta', text:`Hay días en los que no hace falta nada grande.\nHoy solo quería decirte que pienso en ti más de lo que digo, se que sabes que te amo, pero Te Amo muchísimo más de lo que sabes ❤️.\n\nY que de todas las personas del mundo, yo y mi corazon te elegimos cada dia y me emociona mucho eso, estar totalmente seguro de que te quiero a ti a mi lado,de que debes ser tu con quién tengo que estar,solo contigo, eso me hace muy feliz,jamás dudar de nuestro amor,de nuestro destino y solo disfrutar mi vida contigo ❤️ ❤️.`, signature: SIGNATURE },
+
+    // 4 — 10 COSAS
+    { emoji:'💖', title:'10 cosas que me gustan de ti', game:'hearts10', text:`1. Tu inteligencia\n2. Tu forma de ver las cosas\n3. Tu sinceridad\n4. Tu belleza\n5. Tu dulzura\n6. Tu lealtad\n7. Tu confianza\n8. Cómo me haces sentir\n9. La forma en la que haces que todo sea mejor\n10. Tu amor\n\nY como a pesar del tiempo y las dificultades no has dejado de amarme ni un día, sin importar qué pase, aún me amas, aún te importo. Me haces sentir seguro, cómodo, especial y amado. ❤️`, signature: SIGNATURE },
+
+    // 5 — ESTO O AQUELLO
+    {
+      emoji:'🎯', title:'Esto o aquello', type:'esto_oaquello', signature: SIGNATURE,
+      text:`Doce pares. Elige con el corazón.\nAl final verás qué elegí yo.`,
+      items:[
+        { q:'¿Atardecer o amanecer?', a:'Atardecer', b:'Amanecer', tu:'a' },
+        { q:'¿Películas o series?', a:'Películas', b:'Series', tu:'b' },
+        { q:'¿Dulce o salado?', a:'Dulce', b:'Salado', tu:'b' },
+        { q:'¿Café o chocolate caliente?', a:'Café', b:'Chocolate caliente', tu:'b' },
+        { q:'¿Perros o gatos?', a:'Perros', b:'Gatos', tu:'b' },
+        { q:'¿Planear todo o improvisar?', a:'Planear todo', b:'Improvisar', tu:'b' },
+        { q:'¿Fotos juntos o guardar recuerdos sin fotos?', a:'Fotos juntos', b:'Recuerdos sin fotos', tu:'b' },
+        { q:'¿Regalo hecho a mano o comprado?', a:'Hecho a mano', b:'Comprado', tu:'a' },
+        { q:'¿Un beso lento o muchos besitos rápidos?', a:'Un beso lento', b:'Muchos besitos', tu:'a' },
+        { q:'¿Ser quien da el primer paso o que te sorprendan?', a:'Dar el primer paso', b:'Que te sorprendan', tu:'a' },
+        { q:'¿Un beso bajo la lluvia o bajo las estrellas?', a:'Bajo la lluvia', b:'Bajo las estrellas', tu:'a' },
+        { q:'¿Gato pelón o nada?', a:'Gato pelón', b:'Nada', tu:'a' }
+      ]
+    },
+
+    // 6 — NUESTRA CANCIÓN
+    { emoji:'🎵', title:'Nuestra canción', game:'memory', text:`Hay canciones que son tan especiales para mí porque me recuerdan a ti, expresan lo que no puedo decir y transmiten lo que quiero transmitir. Lo especial de esta canción es que deseo que suene en nuestra boda jsjs ❤️`, spotify:'https://open.spotify.com/embed/track/2yBGWuXvohOlVAzpt5tIB0', signature: SIGNATURE },
+
+    // 7 — CUPÓN
+    { emoji:'🎟️', title:'Cupón especial', game:'coupon', text:`Un cupón para canjear conmigo.\nVálido por una noche de película, si no se puede la vemos en Rave 😸❤️.`, signature: SIGNATURE },
+
+    // 8 — AUDIO
+    { emoji:'🎧', title:'Mi voz para ti', audio:'audios/dia-8.m4a', text:`Hoy quería que escucharas mi voz, no que me leyeras.\nNo es mucho, pero es mío.`, signature: SIGNATURE },
+
+    // 9 — DIFERENCIAS
+    {
+      emoji:'🔍', title:'Encuentra las 5 diferencias', type:'diferencias', signature: SIGNATURE,
+      text:`Las 5 diferencias están únicamente en la imagen de la IZQUIERDA.\nLa imagen de la derecha es solo una referencia para comparar.\nToca los detalles distintos del lado izquierdo.`,
+      image:'Fotos/dia-9.jpg',
+      spots:[ {x:24.5,y:20.5},{x:9.5,y:82.0},{x:25.0,y:77.0},{x:37.5,y:73.5},{x:5.0,y:57.0} ]
+    },
+
+    // 10 — LISTA
+    {
+      emoji:'🌸', title:'Lo que me recuerda a ti', type:'lista', signature: SIGNATURE,
+      text:`Veo muchas cosas y me acuerdo de ti, incluso sonrío inconscientemente.\nHay tanto que me gusta de ti, mi favorito es pensar en ti ❤️`,
+      items:[
+        { icon:'🎀', text:'Hello Kitty' },
+        { icon:'🩷', text:'Color rosa' },
+        { icon:'⚡', text:'Harry Potter' },
+        { icon:'🌷', text:'Flores' },
+        { icon:'🍮', text:'Dulces' },
+        { icon:'😸', text:'Gatitos' },
+        { icon:'🐾', text:'Pugs' },
+        { icon:'🐥', text:'Alitas' },
+        { icon:'🎄', text:'Navidad' },
+        { icon:'❤️', text:'El Amor' },
+        { icon:'❤️', text:' Incluso la música que yo escucho' }
+      ]
+    },
+
+    // 11 — WALLPAPER
+    { emoji:'📱', title:'Tu fondo de pantalla', type:'wallpaper', image:'Fotos/dia-11.png', signature: SIGNATURE, text:`Hice esto pensando en ti.\nDescárgalo y ponlo donde quieras.` },
+
+    // 12 — SENTIDOS
+    {
+      emoji:'✨', title:'Mis 5 sentidos eres tú', type:'sentidos', signature: SIGNATURE,
+      text:`Cada uno de mis sentidos tiene algo tuyo.`,
+      items:[
+        { em:'👁️', lbl:'Vista', back:'Tu belleza, tu figura, tus labios, tus ojos, absolutamente todo de ti ❤️' },
+        { em:'👂', lbl:'Oído', back:'Tu voz, tu linda y dulce voz ❤️' },
+        { em:'👃', lbl:'Olfato', back:'Tu aroma dulce y relajante ❤️' },
+        { em:'👄', lbl:'Gusto', back:'Tus besos tranquilizantes y suaves ❤️' },
+        { em:'🤲', lbl:'Tacto', back:'Tus abrazos, tu piel y todo tu maravilloso cuerpo ❤️' }
+      ]
+    },
+      // 13 — PREGUNTAS
+  {
+    emoji:'❓', title:'3 preguntas sin escapatoria', type:'preguntas', signature: SIGNATURE,
+    text:`Responde con calma. Cuando termines, verás mis respuestas ❤️`,
+    preguntas:[
+      { q:'¿Qué es lo primero que notas de mí?', r:'Cuando te veo, lo primero que noto es tu peinado, tu ropa y tu cuerpo jsjs ❤️' },
+      { q:'¿Qué hago sin darme cuenta que te parezca encantador?', r:'Cuando me das abrazos o besos de la nada ❤️' },
+      { q:'¿Qué hago que te haga sentir más nerviosa?', r:'Que de pronto te pongas más juguetona jsjsjs ❤️' }
+    ]
+  },
+
+  // 14 — REFLEXIÓN
+  {
+    emoji:'🫶', title:'Un momento para respirar', type:'reflexion', signature: SIGNATURE,
+    text:`Llevas dos semanas abriendo detallitos, aunque son pequeños los hice con todo mi amor.\n\nEspero que todo vaya bien entre nosotros para entonces, que superemos cualquier problema o dificultad.\n\nTodo lo que te digo y expreso es totalmente sincero. Te amo con toda mi alma. Yo pienso que tú eres el amor de mi vida, no puedo vivir sin ti, estoy seguro de eso.\n\nPero bueno, espero estés teniendo un muy lindo día y te sientas bien, de lo contrario no dudes en decírmelo.\n\nSin importar qué pase, yo siempre te voy a amar y estaré solo para ti ❤️`
+  },
+
+  // 15 — COLOREAR
+  {
+    emoji:'🎨', title:'Colorea esto', type:'colorear', signature: SIGNATURE,
+    image:'Fotos/dia-15.png',
+    text:`Te dejé un dibujo para que lo pintes como tú quieras.\nElige un color y pasa el dedo por la pantalla.\nCuando termines, puedes guardarlo ❤️`
+  },
+
+  // 16 — SPOTIFY ÁLBUM
+  {
+    emoji:'🎵', title:'Nuestro álbum', signature: SIGNATURE,
+    spotify:'https://open.spotify.com/embed/album/6f6tko6NWoH00cyFOl4VYQ',
+    text:`Este álbum entero me recuerda a ti.\nDale play y escúchalo pensando en mí ❤️`
+  },
+
+  // 17 — BOTELLA
+  {
+    emoji:'🍾', title:'Un mensaje en una botella', type:'botella', signature: SIGNATURE,
+    text:`Hoy encontré esto flotando…\nToca la botella para abrirla.`,
+    message:`No sé qué nos depare el destino, si estemos juntos o no,\npero has hecho que todo este tiempo sea especial.\n\n3 años de felicidad pura, de amor y alegría.\nYo quiero que continúe así por muchísimo tiempo más.\n\nHaré todo lo posible para hacerte feliz, hacerte sentir tan especial como tú me haces sentir, amor.\n\nTe doy todo mi amor y te entrego mi corazón.\nSolo tú y yo ❤️`
+  },
+
+  // 18 — EMERGENCIA
+  {
+    emoji:'🚨', title:'Botón de emergencia', type:'emergencia', signature: SIGNATURE,
+    text:`Si algún día necesitas cariño y no estoy cerca,\npulsa este botón. Funciona siempre ❤️`,
+    mensajes:[
+      'Eres increíble ❤️','Preciosa ❤️','Bonita ❤️','Te amo, princesa ❤️',
+      'Me gustas ❤️','Te ves hermosa ❤️','Muy muy bonita ❤️','Eres perfecta ❤️',
+      '¿Nos besamos? ❤️','Eres muy atractiva ❤️','Me vuelves loco ❤️','Te ves sexy 🫣❤️'
+    ]
+  },
+
+  // 19 — CONSTELACIÓN
+  {
+    emoji:'✨', title:'Nuestra constelación', type:'constelacion', signature: SIGNATURE,
+    text:`Cada estrella tiene algo que quiero decirte.\nTócalas una por una 🌟`,
+    stars:[
+      { x:14, y:22, msg:'Me haces muy feliz ❤️' },
+      { x:38, y:14, msg:'No hay nadie mejor que tú ❤️' },
+      { x:62, y:30, msg:'Me fascinas ❤️' },
+      { x:80, y:58, msg:'Te adoro, princesa ❤️' },
+      { x:42, y:70, msg:'Eres mi vida ❤️' }
+    ]
+  },
+
+  // 20 — RANKING
+  {
+    emoji:'💘', title:'El ranking de mis debilidades', type:'ranking', signature: SIGNATURE,
+    text:`Estas son las cosas que haces y me encantan.\nArrástralas para ordenarlas como tú crees que yo las pondría 👀`,
+    items:[
+      'Tus abrazos sorpresa ❤️','Besitos tiernos ❤️','Tu mirada ❤️','Tu sonrisa ❤️',
+      'Tu piel ❤️','Tu felicidad ❤️','Tu belleza ❤️','Tu cuerpo ❤️',
+      'Que de la nada seas un poco más atrevida jsjs ❤️',
+      'Que tengas iniciativa en ciertas cositas ❤️',
+      'Que tampoco puedas resistirte jsjs ❤️',
+      'Pero sobre todo, tu inmenso e irremplazable amor ❤️'
+    ]
+  },
+
+  // 21 — TIME MACHINE
+  {
+    emoji:'⏳', title:'La máquina del tiempo', type:'timemachine', signature: SIGNATURE,
+    text:`Tres momentos: lo que fui, lo que soy contigo, lo que quiero ser.`,
+    tabs:[
+      {
+        key:'pasado', icon:'🕰️', label:'Pasado',
+        text:`Cometí demasiados errores, fui un tonto y sé que pude haber hecho más. De lo único que no me arrepiento es de enamorarme de ti, de amarte tan intensamente, de elegirte como la única mujer especial durante el resto de mi vida.\n\nQuiero disculparme por los errores que cometí, por las veces que te hice llorar, por todo lo que no te di y lo que pude haber hecho pero no fue así.\n\nDe todo corazón te pido una disculpa. Cada día trato de enmendar mis errores y no volver a repetir ni uno solo.\n\nTe Amo ❤️`
+      },
+      {
+        key:'presente', icon:'💗', label:'Presente',
+        text:`Es contradictorio, porque esto lo estoy escribiendo mucho antes de que puedas leerlo. Pero lo que no puede cambiar es lo que siento por ti: es demasiado.\n\nSé que sabes que te amo, pero te amo más de lo que sabes. En estos momentos me siento feliz, me siento bien contigo, soy feliz a tu lado.\n\nCada día despierto y tú eres lo que me da fuerza. Sé que son momentos difíciles para ambos, tal vez sean peores. Pero sin importar en qué momento leas esto, lo que yo siento por ti es genuino. Cada te amo, cada palabra bonita y cada sentimiento es real.\n\nMe siento sensible, vulnerable. Tengo miedo, miedo de perderte, de equivocarme y ocasionar otra vez que te vayas. Pero sin embargo pienso mucho también en lo que me dices, en todo lo bonito y en lo que expresas, y eso me da aún más fuerza.\n\nFuerza para seguir adelante, para luchar por ti, por lo nuestro, y lograr que te sientas tan bien como yo me siento: cómoda, segura y libre.\n\nHay tanto que quiero decirte pero la verdad es que no tengo palabras para hacerlo. Eres maravillosa, eres perfecta y tú eres el amor de mi vida.\n\nTe Amo ❤️`
+      },
+      {
+        key:'futuro', icon:'🌅', label:'Futuro',
+        text:`Aún pienso en un futuro contigo, una familia y una vida llena de tu amor.\n\nQuiero que tú seas mi futuro, toda mi vida. Poder crecer juntos, tener nuestra propia familia, nuestros hijos: Isabel, Abel, Samantha o cualquier otro nombre quedaría perfecto. Tener 2 gatitos, un pug y alguna otra mascota: pececitos o hasta un pato jsjs.\n\nLa verdad, sea como sea, quiero que sea a tu lado. Sin importar qué suceda, sin importar lo que pasemos.\n\nSolo Tú y Yo.\n\nTe Amo ❤️`
+      }
+    ]
+  },
+
+  // 22 — CUMPLEAÑOS
+  {
+    emoji:'🎂', title:'¡Feliz cumpleaños!', type:'birthday', signature: SIGNATURE,
+    mensaje:`Hoy es un día demasiado especial e importante, para mí y para todos. Eres una persona maravillosa, muy especial, realmente única ❤️\n\nTe deseo lo mejor: una vida llena de felicidad, alegría y salud. Que siempre seas muy feliz, porque es lo que mereces. Yo daré todo de mí para darte aún más felicidad durante el resto de mi vida ❤️\n\nEres única, irremplazable. Realmente eres lo mejor que me ha pasado en toda mi vida. Agradezco cada momento contigo, cada día e incluso cada minuto. Tú me das paz, me das tranquilidad, felicidad y mucho amor. Por eso me esfuerzo para darte lo mismo y aún más, todo lo que mereces.\n\nQuiero que sepas que pase lo que pase, incluso si no estamos juntos, yo siempre estaré para ti. Siempre me tendrás y siempre te amaré. Aunque sí estaremos siempre juntos: yo te necesito. Tú eres mi todo, mi vida, mi alegría, mi paz, mi hogar, mi amor, mi corazón, mi prioridad, mi única preocupación y mi princesita bonita ❤️\n\nTodo se trata de ti, todo gira en torno a ti. Sobre todo hoy, que es tu día. Deseo tanto que la pases de maravilla. No lo sé, tal vez conmigo. Te amo muchísimo, mi amor. Eres muy especial, muy hermosa, muy atractiva y muy perfecta ❤️\n\nEspero poder acompañarte en muchos más momentos, muchos más cumpleaños y muchas aventuras. Ver tu felicidad, ver cada día esa sonrisa que me derrite, estar siempre para ti, en todo momento.\n\nCuídate mucho, mi amor. Con todo mi corazón te deseo siempre lo mejor. Te amo con toda mi alma ❤️\n\nFeliz cumpleaños, princesita ❤️`
+  },
+
+  // 23 — BUZÓN (PLACEHOLDER, se construye después)
+  {
+    emoji:'📮', title:'El último buzón antes de medianoche', type:'buzon', signature: SIGNATURE,
+    text:`Hay cosas que todavía podemos planear, decirnos y guardar para lo que viene.`
+  },
+
+  // 24 — LA ÚLTIMA PÁGINA DE NUESTRA HISTORIA
+  { emoji:'🗝️', title:'La última página de nuestra historia', type:'finale', signature: SIGNATURE }
+];
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function pad(n){ return String(n).padStart(2,'0'); }
+function tzParts(date, tz){
+  const f = new Intl.DateTimeFormat('en-US',{timeZone:tz,hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const o={};
+  for (const p of f.formatToParts(date)) if (p.type!=='literal') o[p.type]=p.value;
+  o.hour = o.hour==='24'?'0':o.hour;
+  return {year:+o.year,month:+o.month,day:+o.day,hour:+o.hour,minute:+o.minute,second:+o.second};
+}
+function tzOffset(date, tz){
+  const p = tzParts(date, tz);
+  const asUTC = Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second);
+  return asUTC - date.getTime();
+}
+function zonedToUtc(y,m,d,tz,h=0){
+  const guess = Date.UTC(y,m-1,d,h,0,0);
+  return guess - tzOffset(new Date(guess), tz);
+}
+function loadSet(key){ try { return new Set(JSON.parse(localStorage.getItem(key)||'[]')); } catch(e){ return new Set(); } }
+function saveSet(key,set){ try { localStorage.setItem(key,JSON.stringify([...set])); } catch(e){} }
+function loadJSON(key, fb){ try { const v = JSON.parse(localStorage.getItem(key)); return v || fb; } catch(e){ return fb; } }
+function saveJSON(key, val){ try { localStorage.setItem(key, JSON.stringify(val)); } catch(e){} }
+
+const OPEN_KEY = 'adviento_open_' + YEAR;
+const HEART_KEY = 'adviento_hearts_' + YEAR;
+const opened = loadSet(OPEN_KEY);
+let heartCount = parseInt(localStorage.getItem(HEART_KEY)||'0',10)||0;
+
+if (PREVIEW) document.getElementById('badge').classList.add('on');
+
+function getHoy(){
+  const p = tzParts(new Date(), TZ);
+  if (p.year === YEAR && p.month === 12) return Math.min(24, p.day);
+  if (p.year > YEAR) return 24;
+  return 0;
+}
+function fmtDiff(ms){
+  const s = Math.max(0, Math.floor(ms/1000));
+  const d = Math.floor(s/86400);
+  const h = Math.floor((s%86400)/3600);
+  const m = Math.floor((s%3600)/60);
+  const sec = s % 60;
+  if (d > 0) return `${d}d ${pad(h)}h ${pad(m)}m`;
+  return `${pad(h)}:${pad(m)}:${pad(sec)}`;
+}
+function updateCountdowns(){
+  const now = new Date();
+  const p = tzParts(now, TZ);
+  const xmas = zonedToUtc(YEAR,12,25,TZ);
+  const diffXmas = xmas - now.getTime();
+  let nextUTC = null;
+  if (p.year === YEAR && p.month === 12 && p.day < 24) nextUTC = zonedToUtc(YEAR,12,p.day+1,TZ);
+  else if (p.year === YEAR && p.month === 12 && p.day >= 24) nextUTC = xmas;
+  const diffNext = nextUTC ? (nextUTC - now.getTime()) : 0;
+  document.getElementById('cdNav').textContent = diffXmas > 0 ? fmtDiff(diffXmas) : '¡Feliz Navidad! 🎄';
+  document.getElementById('cdNext').textContent = diffNext > 0 ? fmtDiff(diffNext) : (getHoy()>=24?'¡Todo abierto! 💖':'Abriendo…');
+}
+updateCountdowns();
+setInterval(updateCountdowns, 1000);
+
+document.getElementById('heartCount').textContent = heartCount;
+
+const hoy = PREVIEW ? 24 : getHoy();
+const grid = document.getElementById('grid');
+const modal = document.getElementById('modal');
+const content = document.getElementById('texto-dia');
+const modalContent = document.getElementById('modal-content');
+
+grid.innerHTML = '';
+for (let dia = 1; dia <= 24; dia++){
+  const btn = document.createElement('button');
+  btn.className = 'door';
+  btn.dataset.day = dia;
+  btn.textContent = dia;
+  btn.disabled = dia > hoy;
+  if (dia === hoy) btn.classList.add('today');
+  if (opened.has(dia)) btn.classList.add('opened');
+  btn.onclick = () => abrirDia(dia);
+  grid.appendChild(btn);
+}
+
+function refreshDoors(){
+  [...grid.children].forEach(btn => {
+    const day = +btn.dataset.day;
+    btn.disabled = day > hoy;
+    btn.classList.toggle('today', day === hoy);
+    btn.classList.toggle('opened', opened.has(day));
+  });
+}
+
+function showEnvelope(callback){
+  const env = document.getElementById('envOverlay');
+  const inner = document.getElementById('env');
+  let called = false;
+  const finish = () => {
+    if (called) return;
+    called = true;
+    env.classList.remove('show');
+    setTimeout(() => inner.classList.remove('open'), 200);
+    env.onclick = null;
+    callback();
+  };
+  env.classList.add('show');
+  setTimeout(() => inner.classList.add('open'), 300);
+  setTimeout(finish, 1500);
+  env.onclick = finish;
+}
+
+function abrirDia(dia){
+  if (dia > hoy) return;
+  const d = DIAS[dia-1];
+  const firstTime = !opened.has(dia);
+  if (firstTime){
+    const dayDates = loadJSON('adviento_opened_at_' + YEAR, {});
+    dayDates[dia] = new Date().toISOString();
+    saveJSON('adviento_opened_at_' + YEAR, dayDates);
+    heartCount++;
+    try { localStorage.setItem(HEART_KEY, heartCount); } catch(e){}
+    document.getElementById('heartCount').textContent = heartCount;
+  }
+  opened.add(dia);
+  saveSet(OPEN_KEY, opened);
+  refreshDoors();
+
+  const showContent = () => {
+    try {
+      if (d && d.type === 'birthday'){ renderBirthday(dia, d); return; }
+      if (d && d.type === 'xmas'){ renderXmas(dia, d); return; }
+      if (d && d.type === 'finale'){ renderFinale(dia, d); return; }
+      if (d && d.type === 'confianza'){ renderConfianza(dia, d); return; }
+      if (d && d.type === 'esto_oaquello'){ renderEstoOAquello(dia, d); return; }
+      if (d && d.type === 'diferencias'){ renderDiferencias(dia, d); return; }
+      if (d && d.type === 'lista'){ renderLista(dia, d); return; }
+      if (d && d.type === 'wallpaper'){ renderWallpaper(dia, d); return; }
+      if (d && d.type === 'sentidos'){ renderSentidos(dia, d); return; }
+      if (d && d.type === 'preguntas'){ renderPreguntas(dia, d); return; }
+      if (d && d.type === 'reflexion'){ renderReflexion(dia, d); return; }
+      if (d && d.type === 'colorear'){ renderColorear(dia, d); return; }
+      if (d && d.type === 'botella'){ renderBotella(dia, d); return; }
+      if (d && d.type === 'emergencia'){ renderEmergencia(dia, d); return; }
+      if (d && d.type === 'constelacion'){ renderConstelacion(dia, d); return; }
+      if (d && d.type === 'ranking'){ renderRanking(dia, d); return; }
+      if (d && d.type === 'timemachine'){ renderTimemachine(dia, d); return; }
+      if (d && d.type === 'buzon'){ renderBuzon(dia, d); return; }
+      if (d && d.type === 'minijuego2'){ renderMinijuego2(dia, d); return; }
+      if (d && d.game === 'coupon'){ renderCoupon(dia, d); return; }
+      const gameWon = opened.has('game_'+dia);
+      const needsGame = d && d.game && !gameWon;
+      if (needsGame){ renderGame(dia, d); return; }
+      renderContent(dia, d);
+    } catch(err){
+      console.error(err);
+      content.innerHTML = `<h2>Día ${dia}</h2><p>Algo salió mal, pero aquí está tu sorpresa 💕</p>`;
+    } finally {
+      modal.style.display = 'flex';
+    }
+  };
+
+  if (firstTime) showEnvelope(showContent);
+  else showContent();
+}
+function renderContent(dia, d){
+  if (!d){ content.innerHTML = `<h2>Día ${dia}</h2><p>Aún no he escrito este día… 💕</p>`; return; }
+  let html = `<h2>Día ${dia} ${d.emoji||''}</h2>`;
+  if (d.title) html += `<h3>${d.title}</h3>`;
+  if (d.image) html += `<img src="${d.image}" alt="">`;
+  if (d.audio) html += `<div style="margin:14px 0;padding:4px;border-radius:99px;background:linear-gradient(135deg,#ffb6c1,#ff8fab)"><audio controls src="${d.audio}" style="width:100%;display:block;border-radius:99px;"></audio></div>`;
+  if (d.spotify) html += `<div class="spotify-container"><iframe style="border-radius:12px" src="${d.spotify}" width="100%" height="152" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></div>`;
+  if (d.text) html += `<div class="nota"><p>${d.text.replace(/\n/g,'<br>')}</p></div>`;
+  if (d.signature) html += `<p class="sig">${d.signature}</p>`;
+  content.innerHTML = html;
+}
+
+function renderGame(dia, d){
+  content.innerHTML = `<h2>Día ${dia} ${d.emoji||'🎮'}</h2><h3>Gana para ver tu sorpresa</h3><div id="gameArea"></div>`;
+  const area = document.getElementById('gameArea');
+  const onWin = () => {
+    opened.add('game_'+dia);
+    saveSet(OPEN_KEY, opened);
+    area.innerHTML = `<div class="win-text">¡Ganaste! 💖</div>`;
+    setTimeout(() => {
+      if (d.game === 'hearts10'){
+        const lines = d.text.split('\n').filter(l=>l.trim()!=='');
+        const closing = lines.slice(10).join('\n');
+        content.innerHTML = `<h2>Día ${dia} 💖</h2><div class="nota"><p>${closing.replace(/\n/g,'<br>')}</p></div><p class="sig">${d.signature||''}</p>`;
+      } else renderContent(dia, d);
+    }, 800);
+  };
+  if (d.game === 'memory') renderMemory(area, onWin);
+  else if (d.game === 'catch') renderCatch(area, onWin);
+  else if (d.game === 'hearts10') renderHeartsGame(area, onWin, d);
+  else if (d.game === 'clicktimer') renderClickTimer(area, onWin);
+  else if (d.game === 'palabra') renderPalabra(area, onWin);
+  else onWin();
+
+  if (PREVIEW){
+    const skip = document.createElement('button');
+    skip.className = 'preview-skip';
+    skip.textContent = '⏭ Saltar juego (solo preview)';
+    skip.onclick = () => {
+      if (d.game === 'hearts10'){
+        const lines = d.text.split('\n').filter(l=>l.trim()!=='');
+        const closing = lines.slice(10).join('\n');
+        content.innerHTML = `<h2>Día ${dia} 💖</h2><div class="nota"><p>${closing.replace(/\n/g,'<br>')}</p></div><p class="sig">${d.signature||''}</p>`;
+      } else renderContent(dia, d);
+    };
+    area.appendChild(skip);
+  }
+}
+
+function renderMemory(container, onWin){
+  const emojis = ['💖','🎀','🌹','🍫'];
+  const cards = [...emojis, ...emojis].sort(() => Math.random()-0.5);
+  container.innerHTML = `<div class="mem-game"></div>`;
+  const gridEl = container.querySelector('.mem-game');
+  let flipped = [], matched = 0;
+  cards.forEach(emoji => {
+    const card = document.createElement('button');
+    card.className = 'mem-card';
+    card.dataset.emoji = emoji;
+    card.innerHTML = `<div class="face front">?</div><div class="face back">${emoji}</div>`;
+    card.onclick = () => {
+      if (card.classList.contains('flipped') || card.classList.contains('matched') || flipped.length >= 2) return;
+      card.classList.add('flipped');
+      flipped.push(card);
+      if (flipped.length === 2){
+        if (flipped[0].dataset.emoji === flipped[1].dataset.emoji){
+          flipped.forEach(c => c.classList.add('matched'));
+          flipped = []; matched++;
+          if (matched === 4) setTimeout(onWin, 400);
+        } else {
+          setTimeout(() => { flipped.forEach(c => c.classList.remove('flipped')); flipped = []; }, 800);
+        }
+      }
+    };
+    gridEl.appendChild(card);
+  });
+}
+
+function renderCatch(container, onWin){
+  const needed = 6; let caught = 0; let timeLeft = 20; let active = true;
+  container.innerHTML = `<div class="catch-info">Atrapa ${needed} corazones 💖 — <span id="cTime">${timeLeft}s</span></div><div class="catch-game" id="cArea"></div>`;
+  const area = container.querySelector('#cArea');
+  const timeEl = container.querySelector('#cTime');
+  const timer = setInterval(() => {
+    if (!active){ clearInterval(timer); return; }
+    timeLeft--; timeEl.textContent = timeLeft+'s';
+    if (timeLeft <= 0){
+      clearInterval(timer); active = false;
+      container.innerHTML = `<div class="win-text">¡Se acabó el tiempo! 🥺</div><button class="btn" id="retry">Intentar otra vez</button>`;
+      container.querySelector('#retry').onclick = () => renderCatch(container, onWin);
+    }
+  }, 1000);
+  const spawn = () => {
+    if (!active) return;
+    const h = document.createElement('button');
+    h.className = 'catch-heart'; h.textContent = '💖';
+    h.style.left = (5 + Math.random()*80) + '%';
+    h.style.top = (5 + Math.random()*80) + '%';
+    h.onclick = () => { if (!active) return; caught++; h.remove(); if (caught >= needed){ active = false; clearInterval(timer); setTimeout(onWin, 250); } };
+    area.appendChild(h);
+    setTimeout(() => h.remove(), 2200);
+    setTimeout(spawn, 450 + Math.random()*500);
+  };
+  spawn();
+}
+
+function renderHeartsGame(container, onWin, dayData){
+  const lines = dayData.text.split('\n').filter(l=>l.trim()!=='');
+  const items = lines.slice(0, 10);
+  container.innerHTML = `<div class="hearts-game-container" id="heartsContainer"></div><p style="text-align:center;font-size:.8rem;color:var(--texto-suave);">Toca cada corazón para descubrir un mensaje.</p>`;
+  const hc = container.querySelector('#heartsContainer');
+  let clicked = 0;
+  items.forEach(msg => {
+    const heart = document.createElement('div');
+    heart.className = 'floating-message-heart';
+    heart.textContent = '💖';
+    heart.style.left = (5 + Math.random()*78) + '%';
+    heart.style.top = (5 + Math.random()*68) + '%';
+    heart.style.animationDelay = (Math.random()*2) + 's';
+    heart.onclick = () => {
+      if (heart.style.pointerEvents === 'none') return;
+      const msgEl = document.createElement('div');
+      msgEl.className = 'heart-message';
+      msgEl.textContent = msg;
+      msgEl.style.left = heart.style.left;
+      msgEl.style.top = heart.style.top;
+      hc.appendChild(msgEl);
+      heart.style.pointerEvents = 'none';
+      heart.style.opacity = '0.25';
+      setTimeout(() => msgEl.remove(), 2600);
+      clicked++;
+      if (clicked === items.length) setTimeout(onWin, 1400);
+    };
+    hc.appendChild(heart);
+  });
+}
+
+function renderClickTimer(container, onWin){
+  let clicks = 0, timeLeft = 10, active = false, finished = false;
+  const target = 40;
+  container.innerHTML = `<div class="clicktimer-area" style="display:flex;flex-direction:column;align-items:center;padding:20px 0;"><div class="clicktimer-info" style="font-size:.95rem;color:var(--rosa-deep);font-weight:700;margin:12px 0;">Toca el botón lo más rápido que puedas durante 10 segundos</div><button class="clicktimer-big" id="ctBtn" style="width:140px;height:140px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#ffb6c1,#d6336c);color:#fff;border:none;cursor:pointer;font-family:Pacifico,cursive;font-size:1.2rem;box-shadow:0 10px 30px rgba(214,51,108,.5);">¡TOCA!</button><div class="clicktimer-info" id="ctInfo" style="font-size:.95rem;color:var(--rosa-deep);font-weight:700;margin:12px 0;">Meta: ${target} toques</div></div>`;
+  const btn = container.querySelector('#ctBtn');
+  const info = container.querySelector('#ctInfo');
+  btn.onclick = () => {
+    if (!active || finished) return;
+    clicks++;
+    info.textContent = clicks + ' toques · ' + timeLeft + 's';
+  };
+  setTimeout(() => {
+    active = true;
+    info.textContent = '¡Dale! 0 toques · 10s';
+    const timer = setInterval(() => {
+      if (finished) { clearInterval(timer); return; }
+      timeLeft--;
+      info.textContent = clicks + ' toques · ' + timeLeft + 's';
+      if (timeLeft <= 0){
+        clearInterval(timer); active = false; finished = true;
+        if (clicks >= target){
+          info.textContent = '¡LO LOGRASTE! ' + clicks + ' toques 💖';
+          setTimeout(onWin, 800);
+        } else {
+          container.innerHTML = `<div class="win-text">Casi… hiciste ${clicks} de ${target} 🥺</div><button class="btn" id="ctRetry">Intentar otra vez</button>`;
+          container.querySelector('#ctRetry').onclick = () => renderClickTimer(container, onWin);
+        }
+      }
+    }, 1000);
+  }, 800);
+}
+
+function renderPalabra(container, onWin){
+  const palabras = ['AMOR','BESOS','ABRAZO','CORAZON'];
+  const palabra = palabras[Math.floor(Math.random()*palabras.length)];
+  const guessed = new Set();
+  let intentos = 6;
+  function render(){
+    const display = palabra.split('').map(c => guessed.has(c) ? c : '_').join(' ');
+    container.innerHTML = `<div class="word-display" style="font-family:monospace;font-size:1.6rem;letter-spacing:.4em;text-align:center;color:var(--rosa-deep);margin:16px 0;font-weight:700;background:#fff5f8;padding:14px;border-radius:12px;border:2px dashed var(--borde);">${display}</div><div class="word-status" style="font-size:.85rem;color:var(--texto-suave);margin:8px 0;">Intentos restantes: ${intentos}</div><div style="display:flex;gap:8px;margin:12px 0;"><input id="wInput" maxlength="1" style="flex:1;padding:10px;border:2px solid var(--borde);border-radius:10px;font-size:1.2rem;text-align:center;text-transform:uppercase;max-width:80px;"><button id="wTry" style="padding:10px 20px;background:linear-gradient(135deg,#ff8fab,#d6336c);color:#fff;border:none;border-radius:10px;font-weight:700;cursor:pointer;">Probar</button></div>`;
+    const input = container.querySelector('#wInput');
+    const tryBtn = container.querySelector('#wTry');
+    const check = () => {
+      const v = (input.value || '').toUpperCase();
+      if (!v || !/^[A-ZÁÉÍÓÚÑ]$/.test(v)) return;
+      input.value = '';
+      if (palabra.includes(v)){
+        guessed.add(v);
+        if (palabra.split('').every(c => guessed.has(c))){ onWin(); return; }
+      } else {
+        intentos--;
+        if (intentos <= 0){
+          container.innerHTML = `<div class="win-text">La palabra era: ${palabra}</div><button class="btn" id="wRetry">Otra vez</button>`;
+          container.querySelector('#wRetry').onclick = () => renderPalabra(container, onWin);
+          return;
+        }
+      }
+      render();
+    };
+    tryBtn.onclick = check;
+    input.onkeydown = (e) => { if (e.key === 'Enter') check(); };
+    input.focus();
+  }
+  render();
+}
+function renderCoupon(dia, d){
+  content.innerHTML = `<h2>Día ${dia} 🎟️</h2>
+    <div class="coupon">
+      <div class="cinema-anim">🎬</div>
+      <div class="coupon-title">Cupón de Película</div>
+      <p>Válido por una noche de cine conmigo.</p>
+      <div class="coupon-code">CINE-CONMIGO</div>
+    </div>
+    <p style="text-align:center;font-size:.85rem;color:var(--texto-suave);">Canjeable cuando quieras. Solo tienes que decir la palabra.</p>
+    <p class="sig">${d.signature||''}</p>`;
+}
+
+function cleanupModal(){
+  document.querySelectorAll('#texto-dia audio').forEach(a => a.pause());
+  if (modalContent){
+    modalContent.classList.remove('birthday-mode', 'xmas-mode', 'final-mode');
+    modalContent.querySelectorAll('.bday-balloon, #xmas-snow, .mini-show-overlay').forEach(el => el.remove());
+  }
+}
+document.getElementById('close').onclick = () => {
+  cleanupModal();
+  modal.style.display = 'none';
+};
+modal.onclick = (e) => {
+  if (e.target === modal){
+    cleanupModal();
+    modal.style.display = 'none';
+  }
+};
+
+const CONFIANZA_KEY = 'adviento_confianza_' + YEAR;
+const EOA_KEY = 'adviento_eoa_' + YEAR;
+const DIFF_KEY = 'adviento_diff_' + YEAR;
+const PREG_KEY = 'adviento_preg_' + YEAR;
+
+
+function renderMinijuego2(dia,d){
+  const key='adviento_dia2_minijuego_'+YEAR;
+  const qs=[
+    {q:'¿Qué construye mejor la confianza?',a:['Escucharnos con atención','Adivinar lo que piensa el otro','Evitar hablar de lo difícil'],ok:0},
+    {q:'Si algo te incomoda, ¿qué sería mejor?',a:['Guardarlo siempre','Decirlo con honestidad y respeto','Esperar a que se note'],ok:1},
+    {q:'¿Qué hace especial una relación?',a:['Ser perfectos','No tener diferencias','Cuidar el respeto y los pequeños detalles'],ok:2}
+  ];
+  let st=loadJSON(key,{i:0,done:false});
+  function draw(){
+    if(st.done){renderConfianza(dia,d);return;}
+    const q=qs[st.i];
+    content.innerHTML=`<h2>Día ${dia} 💗</h2><h3>Un pequeño reto de confianza</h3><p style="text-align:center">Pregunta ${st.i+1} de 3</p><div class="nota"><b>${q.q}</b></div><div class="mb-game-options">${q.a.map((v,i)=>`<button class="btn secondary" data-choice="${i}">${v}</button>`).join('')}</div><p id="mbGameFeedback" class="mb-hint"></p>`;
+    content.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{
+      if(+b.dataset.choice!==q.ok){content.querySelector('#mbGameFeedback').textContent='Inténtalo otra vez 💗';return;}
+      st.i++;if(st.i===3)st.done=true;saveJSON(key,st);draw();
+    });
+  }
+  draw();
+}
+
+function renderConfianza(dia, d){
+  const saved = loadJSON(CONFIANZA_KEY, []);
+  let html = `<h2>Día ${dia} ${d.emoji||''}</h2>`;
+  if (d.title) html += `<h3>${d.title}</h3>`;
+  html += `<div class="nota"><p>${d.text.replace(/\n/g,'<br>')}</p></div>`;
+  html += `<div class="confianza"><textarea id="confText" placeholder="Escribe aquí… lo que sea."></textarea><button class="sendBtn" id="confSend">Enviar ❤️</button><div class="saved" id="confSaved" style="display:none">✓ Guardado ❤️</div></div>`;
+  if (PREVIEW){
+    html += `<div class="preview-answers"><h4>👀 Sus respuestas (solo tú las ves)</h4>`;
+    if (!saved.length){ html += `<div class="empty">Aún no ha respondido nada.</div>`; }
+    else { saved.forEach((s, i) => { html += `<div class="ans-item"><div class="ans-q">Respuesta ${i+1}</div><div class="ans-a">${s.replace(/\n/g,'<br>')}</div></div>`; }); }
+    html += `</div>`;
+  }
+  if (d.signature) html += `<p class="sig">${d.signature}</p>`;
+  content.innerHTML = html;
+
+  const sendBtn = document.getElementById('confSend');
+  const ta = document.getElementById('confText');
+  const savedBox = document.getElementById('confSaved');
+  if (sendBtn){
+    sendBtn.onclick = () => {
+      const val = ta.value.trim();
+      if (!val) return;
+      const arr = loadJSON(CONFIANZA_KEY, []);
+      arr.push(val);
+      saveJSON(CONFIANZA_KEY, arr);
+      ta.value = '';
+      savedBox.style.display = 'block';
+    };
+  }
+}
+
+function renderEstoOAquello(dia, d){
+  const saved = loadJSON(EOA_KEY, {});
+  let html = `<h2>Día ${dia} ${d.emoji||''}</h2>`;
+  if (d.title) html += `<h3>${d.title}</h3>`;
+  if (d.text) html += `<div class="nota"><p>${d.text.replace(/\n/g,'<br>')}</p></div>`;
+  d.items.forEach((item, i) => {
+    html += `<div class="eoa-item" data-idx="${i}"><div class="eoa-question">${i+1}. ${item.q}</div><div class="eoa-options"><button class="eoa-opt" data-val="a">${item.a}</button><button class="eoa-opt" data-val="b">${item.b}</button></div></div>`;
+  });
+  html += `<div style="text-align:center;margin-top:14px;"><button class="btn" id="eoaShow">Ver nuestras coincidencias ❤️</button></div>`;
+  if (PREVIEW){
+    html += `<div class="preview-answers"><h4>👀 Lo que ella eligió</h4>`;
+    d.items.forEach((item, i) => {
+      const choice = saved[i];
+      if (choice){
+        const label = choice === 'a' ? item.a : item.b;
+        const match = choice === item.tu;
+        html += `<div class="ans-item"><div class="ans-q">${item.q}</div><div class="ans-a">${label} ${match ? '· coincide contigo ✅' : '· tú elegiste la otra'}</div></div>`;
+      } else {
+        html += `<div class="ans-item"><div class="ans-q">${item.q}</div><div class="ans-a empty">Aún no ha elegido.</div></div>`;
+      }
+    });
+    html += `</div>`;
+  }
+  if (d.signature) html += `<p class="sig">${d.signature}</p>`;
+  content.innerHTML = html;
+
+  document.querySelectorAll('.eoa-item').forEach((el, i) => {
+    const choice = saved[i];
+    if (choice){ el.querySelectorAll('.eoa-opt').forEach(opt => { if (opt.dataset.val === choice) opt.classList.add('selected'); }); }
+    el.querySelectorAll('.eoa-opt').forEach(opt => {
+      opt.onclick = () => {
+        el.querySelectorAll('.eoa-opt').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        const s = loadJSON(EOA_KEY, {});
+        s[i] = opt.dataset.val;
+        saveJSON(EOA_KEY, s);
+      };
+    });
+  });
+
+  const showBtn = document.getElementById('eoaShow');
+  if (showBtn){
+    showBtn.onclick = () => {
+      const s = loadJSON(EOA_KEY, {});
+      document.querySelectorAll('.eoa-item').forEach((el, i) => {
+        const item = d.items[i];
+        const choice = s[i];
+        if (!choice) return;
+        const match = choice === item.tu;
+        const prev = el.querySelector('.eoa-result');
+        if (prev) prev.remove();
+        const badge = document.createElement('div');
+        badge.className = 'eoa-result ' + (match ? 'match' : 'miss');
+        badge.textContent = match ? '✓ Coincidimos' : ('Tú elegiste: ' + (item.tu === 'a' ? item.a : item.b));
+        el.appendChild(badge);
+      });
+    };
+  }
+}
+
+function renderDiferencias(dia, d){
+  const found = loadJSON(DIFF_KEY, []);
+  let html = `<h2>Día ${dia} ${d.emoji||''}</h2>`;
+  if (d.title) html += `<h3>${d.title}</h3>`;
+  if (d.text) html += `<div class="nota"><p>${d.text.replace(/\n/g,'<br>')}</p></div>`;
+  html += `<div class="diff-instruction">🔎 Busca las diferencias SOLO en la imagen de la IZQUIERDA. La imagen de la derecha es únicamente de referencia.</div>`;
+  html += `<div class="diff-counter" id="diffCount">Encontradas: ${found.length} / ${d.spots.length}</div>`;
+  html += `<div class="diff-wrap" id="diffWrap"><img src="${d.image}" alt="Dos imágenes para comparar; encuentra las diferencias en la imagen izquierda" id="diffImg">`;
+  d.spots.forEach((sp, i) => {
+    html += `<button class="diff-spot ${PREVIEW?'reveal':''}" data-idx="${i}" style="left:${sp.x}%;top:${sp.y}%" aria-label="Punto ${i+1}"></button>`;
+  });
+  html += `</div>`;
+  if (PREVIEW){
+    html += `<div class="preview-answers"><h4>👀 Zonas correctas</h4><div class="empty">Coordenadas: ${d.spots.map(s => `(${s.x},${s.y})`).join(', ')}</div></div>`;
+  }
+  if (d.signature) html += `<p class="sig">${d.signature}</p>`;
+  content.innerHTML = html;
+
+  const countEl = document.getElementById('diffCount');
+  document.querySelectorAll('.diff-spot').forEach(spot => {
+    const i = parseInt(spot.dataset.idx);
+    if (found.includes(i)) spot.classList.add('found');
+    spot.onclick = () => {
+      if (spot.classList.contains('found')) return;
+      spot.classList.add('found');
+      const arr = loadJSON(DIFF_KEY, []);
+      if (!arr.includes(i)){ arr.push(i); saveJSON(DIFF_KEY, arr); }
+      const n = document.querySelectorAll('.diff-spot.found').length;
+      countEl.textContent = `Encontradas: ${n} / ${d.spots.length}`;
+      if (n === d.spots.length){
+        setTimeout(() => {
+          const win = document.createElement('div');
+          win.className = 'win-text';
+          win.textContent = '¡Encontraste todas! 💖';
+          const sig = content.querySelector('.sig');
+          if (sig) content.insertBefore(win, sig);
+          else content.appendChild(win);
+        }, 300);
+      }
+    };
+  });
+}
+
+function renderLista(dia, d){
+  let html = `<h2>Día ${dia} ${d.emoji||''}</h2>`;
+  if (d.title) html += `<h3>${d.title}</h3>`;
+  if (d.text) html += `<div class="nota"><p>${d.text.replace(/\n/g,'<br>')}</p></div>`;
+  html += `<div class="lista-items">`;
+  d.items.forEach(it => { html += `<div class="lista-item"><span class="lista-icon">${it.icon}</span><span>${it.text}</span></div>`; });
+  html += `</div>`;
+  if (d.signature) html += `<p class="sig">${d.signature}</p>`;
+  content.innerHTML = html;
+}
+function renderWallpaper(dia, d){
+  let html = `<h2>Día ${dia} ${d.emoji||''}</h2>`;
+  if (d.title) html += `<h3>${d.title}</h3>`;
+  if (d.text) html += `<div class="nota"><p>${d.text.replace(/\n/g,'<br>')}</p></div>`;
+  html += `<img class="wall-preview" id="wallImage" src="${d.image||''}" alt="Fondo de pantalla para descargar">`;
+  html += `<div style="text-align:center;"><a class="btn" id="wallDl" href="${d.image||''}" download="fondo-de-pantalla.png">📥 Descargar fondo</a></div>`;
+  if (d.signature) html += `<p class="sig">${d.signature}</p>`;
+  content.innerHTML = html;
+  const img = document.getElementById('wallImage');
+  img.onerror = () => {
+    img.alt = 'No se pudo cargar la imagen. Revisa la ruta: ' + (d.image || 'sin imagen');
+    img.style.minHeight = '180px';
+    img.style.background = '#fff5f8';
+  };
+}
+function renderSentidos(dia, d){
+  let html = `<h2>Día ${dia} ${d.emoji||''}</h2>`;
+  if (d.title) html += `<h3>${d.title}</h3>`;
+  if (d.text) html += `<div class="nota"><p>${d.text.replace(/\n/g,'<br>')}</p></div>`;
+  html += `<p style="text-align:center;font-size:.8rem;color:var(--texto-suave);">Toca cada tarjeta para ver el mensaje 💕</p>`;
+  html += `<div class="sentidos-grid">`;
+  d.items.forEach(it => {
+    html += `<div class="sentido-card"><div class="sentido-inner"><div class="sentido-front"><div class="em">${it.em}</div><div class="lbl">${it.lbl}</div></div><div class="sentido-back">${it.back}</div></div></div>`;
+  });
+  html += `</div>`;
+  if (d.signature) html += `<p class="sig">${d.signature}</p>`;
+  content.innerHTML = html;
+  document.querySelectorAll('.sentido-card').forEach(card => {
+    card.onclick = () => card.classList.toggle('flipped');
+  });
+}
+
+function renderPreguntas(dia, d){
+  const saved = loadJSON(PREG_KEY, {});
+  let html = `<h2>Día ${dia} ${d.emoji||''}</h2>`;
+  if (d.title) html += `<h3>${d.title}</h3>`;
+  if (d.text) html += `<div class="nota"><p>${d.text.replace(/\n/g,'<br>')}</p></div>`;
+  d.preguntas.forEach((p, i) => {
+    html += `<div class="preg-item" data-idx="${i}"><div class="preg-q">${i+1}. ${p.q}</div><textarea id="preg${i}" placeholder="Tu respuesta…">${saved[i] || ''}</textarea></div>`;
+  });
+  html += `<div style="text-align:center;"><button class="btn" id="pregReveal">Ver tus respuestas ❤️</button></div>`;
+  if (PREVIEW){
+    html += `<div class="preview-answers"><h4>👀 Lo que ella respondió</h4>`;
+    d.preguntas.forEach((p, i) => {
+      html += `<div class="ans-item"><div class="ans-q">${p.q}</div><div class="ans-a ${saved[i]?'':'empty'}">${saved[i] || 'Aún no respondió.'}</div></div>`;
+    });
+    html += `</div>`;
+  }
+  if (d.signature) html += `<p class="sig">${d.signature}</p>`;
+  content.innerHTML = html;
+
+  d.preguntas.forEach((p, i) => {
+    const ta = document.getElementById('preg'+i);
+    ta.oninput = () => {
+      const s = loadJSON(PREG_KEY, {});
+      s[i] = ta.value;
+      saveJSON(PREG_KEY, s);
+    };
+  });
+
+  document.getElementById('pregReveal').onclick = () => {
+    document.querySelectorAll('.preg-item').forEach((el, i) => {
+      if (el.querySelector('.answer-reveal')) return;
+      const div = document.createElement('div');
+      div.className = 'answer-reveal';
+      div.innerHTML = `<strong>Mi respuesta ❤️</strong>${d.preguntas[i].r}`;
+      el.appendChild(div);
+    });
+  };
+}
+
+function renderReflexion(dia, d){
+  let html = `<h2>Día ${dia} ${d.emoji||''}</h2>`;
+  if (d.title) html += `<h3>${d.title}</h3>`;
+  html += `<div class="reflexion"><p>${d.text.replace(/\n/g,'<br>')}</p><div class="heart-divider">❤️ 🎀 ❤️</div></div>`;
+  if (d.signature) html += `<p class="sig">${d.signature}</p>`;
+  content.innerHTML = html;
+}
+function renderColorear(dia, d){
+  let html = `<h2>Día ${dia} ${d.emoji||''}</h2>`;
+  if (d.title) html += `<h3>${d.title}</h3>`;
+  if (d.text) html += `<div class="nota"><p>${d.text.replace(/\n/g,'<br>')}</p></div>`;
+  html += `<div class="color-tools" id="colorTools">`;
+  ['#d6336c','#ff8fab','#ffb6c1','#ffd700','#9b59b6','#3498db','#2ecc71','#e74c3c','#ffffff','#000000'].forEach(c => {
+    html += `<div class="color-swatch" data-color="${c}" style="background:${c};"></div>`;
+  });
+  html += `</div>`;
+  html += `<div class="color-brush-row"><label>Grosor: <input type="range" id="brushSize" min="3" max="30" value="10" style="vertical-align:middle;width:100px;"></label><button class="btn" id="colorClear" style="margin:0;">Borrar</button><button class="btn" id="colorDl" style="margin:0;">📥 Guardar</button></div>`;
+  html += `<div class="color-canvas-wrap"><canvas id="colorCanvas" width="300" height="300"></canvas></div>`;
+  if (d.signature) html += `<p class="sig">${d.signature}</p>`;
+  content.innerHTML = html;
+
+  const canvas = document.getElementById('colorCanvas');
+  const ctx = canvas.getContext('2d');
+  const img = new Image();
+  img.onload = () => {
+    const maxW = Math.min(560, window.innerWidth - 80);
+    const scale = Math.min(1, maxW / img.width);
+    canvas.width = Math.round(img.width * scale);
+    canvas.height = Math.round(img.height * scale);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  };
+  img.onerror = () => {
+    canvas.width = 300; canvas.height = 300;
+    ctx.fillStyle = '#f0e6ec';
+    ctx.fillRect(0,0,300,300);
+    ctx.fillStyle = '#a67c8a';
+    ctx.font = '13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Sube tu dibujo a', 150, 140);
+    ctx.fillText('Fotos/dia-15.png', 150, 160);
+  };
+  if (d.image) img.src = d.image;
+
+  let currentColor = '#d6336c';
+  let brushSize = 10;
+  let drawing = false;
+  let lastX = 0, lastY = 0;
+
+  function getPos(e){
+    const rect = canvas.getBoundingClientRect();
+    const sx = canvas.width / rect.width;
+    const sy = canvas.height / rect.height;
+    const t = e.touches ? e.touches[0] : e;
+    return { x: (t.clientX - rect.left) * sx, y: (t.clientY - rect.top) * sy };
+  }
+  function start(e){
+    e.preventDefault(); drawing = true;
+    const p = getPos(e); lastX = p.x; lastY = p.y;
+    ctx.beginPath();
+    ctx.fillStyle = currentColor;
+    ctx.arc(p.x, p.y, brushSize/2, 0, Math.PI*2);
+    ctx.fill();
+  }
+  function move(e){
+    if (!drawing) return;
+    e.preventDefault();
+    const p = getPos(e);
+    ctx.strokeStyle = currentColor;
+    ctx.lineWidth = brushSize;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(lastX, lastY);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+    lastX = p.x; lastY = p.y;
+  }
+  function end(){ drawing = false; }
+
+  canvas.addEventListener('touchstart', start, { passive:false });
+  canvas.addEventListener('touchmove', move, { passive:false });
+  canvas.addEventListener('touchend', end);
+  canvas.addEventListener('mousedown', start);
+  canvas.addEventListener('mousemove', move);
+  canvas.addEventListener('mouseup', end);
+  canvas.addEventListener('mouseleave', end);
+
+  const firstSwatch = document.querySelector('.color-swatch');
+  if (firstSwatch) firstSwatch.classList.add('selected');
+  document.querySelectorAll('.color-swatch').forEach(sw => {
+    sw.onclick = () => {
+      document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('selected'));
+      sw.classList.add('selected');
+      currentColor = sw.dataset.color;
+    };
+  });
+  document.getElementById('brushSize').oninput = (e) => { brushSize = +e.target.value; };
+  document.getElementById('colorClear').onclick = () => {
+    if (img.complete && img.naturalWidth){
+      const maxW = Math.min(560, window.innerWidth - 80);
+      const s2 = Math.min(1, maxW / img.width);
+      canvas.width = Math.round(img.width * s2);
+      canvas.height = Math.round(img.height * s2);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    }
+  };
+  document.getElementById('colorDl').onclick = () => {
+    try {
+      const link = document.createElement('a');
+      link.download = 'mi-obra.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    } catch(e){ alert('Mantén pulsada la imagen para guardarla'); }
+  };
+}
+
+function renderBotella(dia, d){
+  let html = `<h2>Día ${dia} ${d.emoji||''}</h2>`;
+  if (d.title) html += `<h3>${d.title}</h3>`;
+  if (d.text) html += `<div class="nota"><p>${d.text.replace(/\n/g,'<br>')}</p></div>`;
+  html += `<div class="bottle-stage"><div class="bottle" id="bottleEl">🍾</div></div>`;
+  html += `<div class="bottle-hint" id="bottleHint">👆 Toca la botella</div>`;
+  html += `<div class="bottle-message" id="bottleMsg"><p>${d.message.replace(/\n/g,'<br>')}</p></div>`;
+  if (d.signature) html += `<p class="sig">${d.signature}</p>`;
+  content.innerHTML = html;
+
+  const bottle = document.getElementById('bottleEl');
+  const msg = document.getElementById('bottleMsg');
+  const hint = document.getElementById('bottleHint');
+  bottle.onclick = () => {
+    bottle.classList.add('opened');
+    hint.style.display = 'none';
+    setTimeout(() => msg.classList.add('show'), 400);
+  };
+}
+
+function renderEmergencia(dia, d){
+  let html = `<h2>Día ${dia} ${d.emoji||''}</h2>`;
+  if (d.title) html += `<h3>${d.title}</h3>`;
+  if (d.text) html += `<div class="nota"><p>${d.text.replace(/\n/g,'<br>')}</p></div>`;
+  html += `<button class="emergency-btn" id="emgBtn">Necesito una<br>dosis de cariño</button>`;
+  html += `<div class="emergency-out" id="emgOut">Pulsa el botón cuando lo necesites ❤️</div>`;
+  if (d.signature) html += `<p class="sig">${d.signature}</p>`;
+  content.innerHTML = html;
+
+  const btn = document.getElementById('emgBtn');
+  const out = document.getElementById('emgOut');
+  let lastIdx = -1;
+  btn.onclick = () => {
+    let idx;
+    do { idx = Math.floor(Math.random() * d.mensajes.length); }
+    while (d.mensajes.length > 1 && idx === lastIdx);
+    lastIdx = idx;
+    out.textContent = d.mensajes[idx];
+    out.classList.remove('bump');
+    void out.offsetWidth;
+    out.classList.add('bump');
+    try { if (navigator.vibrate) navigator.vibrate(20); } catch(e){}
+  };
+}
+
+function renderConstelacion(dia, d){
+  let html = `<h2>Día ${dia} ${d.emoji||''}</h2>`;
+  if (d.title) html += `<h3>${d.title}</h3>`;
+  if (d.text) html += `<div class="nota"><p>${d.text.replace(/\n/g,'<br>')}</p></div>`;
+  html += `<div class="constelacion" id="constWrap">`;
+  html += `<svg width="100%" height="100%" style="position:absolute;inset:0;pointer-events:none;opacity:.3">`;
+  for (let i = 0; i < d.stars.length - 1; i++){
+    const a = d.stars[i], b = d.stars[i+1];
+    html += `<line x1="${a.x}%" y1="${a.y}%" x2="${b.x}%" y2="${b.y}%" stroke="#8899ff" stroke-width="1" stroke-dasharray="3 3"/>`;
+  }
+  html += `</svg>`;
+  d.stars.forEach((s, i) => {
+    html += `<button class="const-star" data-idx="${i}" style="left:${s.x}%;top:${s.y}%">★</button>`;
+    html += `<div class="const-msg" id="cmsg${i}" style="left:${s.x}%;top:${s.y}%">${s.msg}</div>`;
+  });
+  html += `</div>`;
+  html += `<div class="const-hint">Toca cada estrella ⭐</div>`;
+  if (d.signature) html += `<p class="sig">${d.signature}</p>`;
+  content.innerHTML = html;
+
+  document.querySelectorAll('.const-star').forEach(star => {
+    star.onclick = () => {
+      const i = star.dataset.idx;
+      const m = document.getElementById('cmsg' + i);
+      document.querySelectorAll('.const-star').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.const-msg').forEach(mm => mm.classList.remove('show'));
+      star.classList.add('active');
+      m.classList.add('show');
+      setTimeout(() => {
+        m.classList.remove('show');
+        star.classList.remove('active');
+      }, 3500);
+    };
+  });
+}
+function renderRanking(dia, d){
+  const STORE = 'adviento_rank_' + YEAR;
+  const saved = loadJSON(STORE, null);
+  const order = saved && saved.length === d.items.length ? saved : d.items.map((_, i) => i);
+
+  let html = `<h2>Día ${dia} ${d.emoji||''}</h2>`;
+  if (d.title) html += `<h3>${d.title}</h3>`;
+  if (d.text) html += `<div class="nota"><p>${d.text.replace(/\n/g,'<br>')}</p></div>`;
+  html += `<div class="rank-hint">Arrastra cada elemento para reordenarlo 👆</div>`;
+  html += `<ul class="rank-list" id="rankList">`;
+  order.forEach((idx, pos) => {
+    html += `<li class="rank-item" data-idx="${idx}"><span class="rank-num">${pos+1}</span><span>${d.items[idx]}</span><span class="rank-grip">⋮⋮</span></li>`;
+  });
+  html += `</ul>`;
+  if (d.signature) html += `<p class="sig">${d.signature}</p>`;
+  content.innerHTML = html;
+
+  const list = document.getElementById('rankList');
+  function renumber(){
+    [...list.querySelectorAll('.rank-item')].forEach((el, i) => {
+      el.querySelector('.rank-num').textContent = i + 1;
+    });
+  }
+  function saveOrder(){
+    const arr = [...list.querySelectorAll('.rank-item')].map(el => +el.dataset.idx);
+    saveJSON(STORE, arr);
+  }
+  let dragEl = null;
+  list.querySelectorAll('.rank-item').forEach(item => {
+    item.addEventListener('pointerdown', (e) => {
+      dragEl = item;
+      item.classList.add('dragging');
+      try { item.setPointerCapture(e.pointerId); } catch(err){}
+      try { if (navigator.vibrate) navigator.vibrate(10); } catch(err){}
+    });
+    item.addEventListener('pointermove', (e) => {
+      if (dragEl !== item) return;
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const target = el && el.closest('.rank-item');
+      if (target && target !== dragEl){
+        const parent = dragEl.parentNode;
+        const children = [...parent.children];
+        const di = children.indexOf(dragEl);
+        const ti = children.indexOf(target);
+        if (di < ti) parent.insertBefore(dragEl, target.nextSibling);
+        else parent.insertBefore(dragEl, target);
+        renumber();
+      }
+    });
+    item.addEventListener('pointerup', () => {
+      if (dragEl === item){ dragEl.classList.remove('dragging'); dragEl = null; saveOrder(); }
+    });
+    item.addEventListener('pointercancel', () => {
+      if (dragEl === item){ dragEl.classList.remove('dragging'); dragEl = null; saveOrder(); }
+    });
+  });
+}
+
+function renderTimemachine(dia, d){
+  let html = `<h2>Día ${dia} ${d.emoji||''}</h2>`;
+  if (d.title) html += `<h3>${d.title}</h3>`;
+  if (d.text) html += `<div class="nota"><p>${d.text.replace(/\n/g,'<br>')}</p></div>`;
+  html += `<div class="tm-tabs">`;
+  d.tabs.forEach((t, i) => {
+    html += `<button class="tm-tab ${i===0?'active':''}" data-tab="${i}">${t.icon} ${t.label}</button>`;
+  });
+  html += `</div>`;
+  html += `<div class="tm-content" id="tmContent"><span class="tm-icon">${d.tabs[0].icon}</span><p>${d.tabs[0].text.replace(/\n/g,'<br>')}</p></div>`;
+  if (d.signature) html += `<p class="sig">${d.signature}</p>`;
+  content.innerHTML = html;
+
+  document.querySelectorAll('.tm-tab').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.tm-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const t = d.tabs[+btn.dataset.tab];
+      const cont = document.getElementById('tmContent');
+      cont.innerHTML = `<span class="tm-icon">${t.icon}</span><p>${t.text.replace(/\n/g,'<br>')}</p>`;
+      cont.style.animation = 'none';
+      void cont.offsetWidth;
+      cont.style.animation = 'modalIn .35s';
+    };
+  });
+}
+
+function renderBirthday(dia, d){
+  if(!d._skipStarGame){
+    modalContent.classList.add('birthday-mode');
+    const symbols=['🎂','🎁','🎈','🎀','⭐','💖'];
+    const cards=[...symbols,...symbols].map((symbol,index)=>({symbol,id:index%symbols.length,uid:index}));
+    // Barajar las cartas sin depender de librerías externas.
+    for(let i=cards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]];}
+    let first=null, lock=false, pairs=0, moves=0;
+    content.innerHTML=`<div class="birthday-content"><h2 class="bday-title">Una sorpresa antes de tu pastel 🎁</h2><p style="text-align:center">Encuentra las 6 parejas de la fiesta. Recuerda dónde aparece cada símbolo.</p><div class="bday-memory-stats"><span id="bdayPairs">Parejas: 0 / 6</span><span id="bdayMoves">Intentos: 0</span></div><div class="bday-memory-grid">${cards.map((card,i)=>`<button class="bday-memory-card" type="button" data-card="${i}" aria-label="Carta ${i+1}"><span class="bday-memory-back">?</span><span class="bday-memory-front">${card.symbol}</span></button>`).join('')}</div><p id="bdayMemoryHint" class="bday-memory-hint">Toca dos cartas para encontrar una pareja.</p></div>`;
+    const buttons=[...content.querySelectorAll('[data-card]')];
+    buttons.forEach((button,index)=>{
+      button.addEventListener('click',()=>{
+        if(lock||button.classList.contains('matched')||button.classList.contains('revealed'))return;
+        button.classList.add('revealed');
+        if(!first){first={button,card:cards[index]};return;}
+        moves++;
+        content.querySelector('#bdayMoves').textContent=`Intentos: ${moves}`;
+        const second={button,card:cards[index]};
+        if(first.card.id===second.card.id){
+          first.button.classList.add('matched');second.button.classList.add('matched');
+          first.button.disabled=true;second.button.disabled=true;pairs++;
+          content.querySelector('#bdayPairs').textContent=`Parejas: ${pairs} / 6`;
+          content.querySelector('#bdayMemoryHint').textContent='¡Pareja encontrada! Sigue buscando 💗';
+          first=null;
+          if(pairs===6){
+            content.querySelector('#bdayMemoryHint').textContent=`¡Completaste la fiesta en ${moves} intentos! 🎉`;
+            launchConfetti();
+            setTimeout(()=>renderBirthday(dia,{...d,_skipStarGame:true}),1100);
+          }
+        }else{
+          lock=true;
+          content.querySelector('#bdayMemoryHint').textContent='No son pareja. ¡Memoriza sus posiciones!';
+          setTimeout(()=>{
+            first.button.classList.remove('revealed');second.button.classList.remove('revealed');
+            first=null;lock=false;
+            content.querySelector('#bdayMemoryHint').textContent='Toca dos cartas para encontrar una pareja.';
+          },850);
+        }
+      });
+    });
+    return;
+  }
+  modalContent.classList.add('birthday-mode');
+
+  let html = `<div class="birthday-content">`;
+  html += `<h2 class="bday-title">¡Feliz cumpleaños, mi amor!</h2>`;
+  html += `<div class="cake-stage">`;
+  html += `<div class="candles-row" id="candlesRow">`;
+  for (let i = 0; i < 5; i++){
+    html += `<button class="candle" data-idx="${i}" aria-label="Vela ${i+1}">🕯️</button>`;
+  }
+  html += `</div>`;
+  html += `<div class="cake-emoji">🎂</div>`;
+  html += `</div>`;
+  html += `<div class="cake-counter" id="cakeCounter">Sopla las 5 velitas 💨</div>`;
+  html += `<div id="bdayMsg" style="display:none;"></div>`;
+  html += `</div>`;
+  content.innerHTML = html;
+
+  for (let i = 0; i < 8; i++){
+    const b = document.createElement('span');
+    b.className = 'bday-balloon';
+    b.textContent = ['🎈','🎈','💖','🎀','✨','🎉','🎁','🎂'][i % 8];
+    b.style.left = (3 + i * 12) + '%';
+    b.style.top = (5 + Math.random() * 60) + '%';
+    b.style.animationDelay = (Math.random() * 2) + 's';
+    modalContent.appendChild(b);
+    setTimeout(() => b.remove(), 12000);
+  }
+
+  const candles = document.querySelectorAll('.candle');
+  const counter = document.getElementById('cakeCounter');
+  let out = 0;
+
+  candles.forEach(c => {
+    c.onclick = () => {
+      if (c.classList.contains('out')) return;
+      c.classList.add('out');
+      c.textContent = '💨';
+      out++;
+      try { if (navigator.vibrate) navigator.vibrate(20); } catch(e){}
+
+      if (out >= 5){
+        counter.textContent = '¡Sopla, sopla! 🎉';
+        launchConfetti();
+        setTimeout(() => {
+          counter.textContent = '¡Felicidades! 🎂✨';
+          setTimeout(() => {
+            startMiniShow(() => revealBirthdayMessage(d));
+          }, 700);
+        }, 900);
+      } else {
+        counter.textContent = `¡Bien! ${out}/5 apagadas`;
+      }
+    };
+  });
+
+  function revealBirthdayMessage(dayData){
+    const msgEl = document.getElementById('bdayMsg');
+    const counterEl = document.getElementById('cakeCounter');
+    if (counterEl) counterEl.style.display = 'none';
+
+    let inner = `<div class="nota" style="background:rgba(255,255,255,.88);border-color:#ff4f8b;text-align:left;">`;
+    inner += `<p style="line-height:1.85;font-size:.9rem;">${dayData.mensaje.replace(/\n/g,'<br>')}</p>`;
+    inner += `</div>`;
+    if (dayData.signature) inner += `<p class="sig" style="color:#d6336c;font-weight:700;text-align:center;">${dayData.signature}</p>`;
+    msgEl.innerHTML = inner;
+    msgEl.style.display = 'block';
+    msgEl.style.animation = 'modalIn .6s';
+    launchConfetti();
+  }
+}
+  function startMiniShow(onComplete){
+    const overlay = document.createElement('div');
+    overlay.className = 'mini-show-overlay';
+
+    let starsHTML = '<div class="mini-show-stars">';
+    for (let i = 0; i < 25; i++){
+      starsHTML += `<span class="mini-show-star" style="left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*2}s;">✦</span>`;
+    }
+    starsHTML += '</div>';
+
+    overlay.innerHTML = `
+      <button class="mini-show-skip" id="miniSkip">Saltar ›</button>
+      ${starsHTML}
+      <div class="mini-show-msg" id="miniMsg"></div>
+      <div class="mini-show-heart" id="miniHeart">❤️</div>
+    `;
+    modalContent.appendChild(overlay);
+
+    const msgs = [
+      'Hoy no es un día cualquiera',
+      'Hoy celebramos que existes',
+      'Y que el mundo es mejor contigo en él',
+      'Feliz cumpleaños, princesa ❤️'
+    ];
+
+    let idx = 0;
+    let finished = false;
+    const timeouts = [];
+
+    function showNext(){
+      if (finished) return;
+      if (idx >= msgs.length){ finish(); return; }
+      const el = overlay.querySelector('#miniMsg');
+      el.classList.remove('show');
+      setTimeout(() => {
+        if (finished) return;
+        el.textContent = msgs[idx];
+        el.classList.add('show');
+        if (idx === msgs.length - 1){
+          el.classList.add('final');
+          overlay.querySelector('#miniHeart').classList.add('show');
+          launchConfetti();
+        }
+        idx++;
+        timeouts.push(setTimeout(showNext, idx >= msgs.length ? 2600 : 2200));
+      }, 300);
+    }
+
+    function finish(){
+      if (finished) return;
+      finished = true;
+      timeouts.forEach(t => clearTimeout(t));
+      overlay.style.opacity = '0';
+      setTimeout(() => { overlay.remove(); onComplete(); }, 500);
+    }
+
+    overlay.querySelector('#miniSkip').onclick = finish;
+    timeouts.push(setTimeout(showNext, 600));
+  }
+
+  function renderFinale(dia, d){
+    modalContent.classList.add('final-mode');
+    const STORE='adviento_dia24_';
+    const get=(k,fb)=>loadJSON(STORE+k,fb);
+    const put=(k,v)=>saveJSON(STORE+k,v);
+    const esc=(v)=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const chapters=[
+      {title:'Capítulo I — El comienzo',text:`Nuestra historia comenzó de una manera sencilla: con una conversación, unas cuantas palabras y dos personas que probablemente no imaginaban todo lo que vendría después.\n\nAl principio no había promesas, planes extraordinarios ni grandes explicaciones. Solamente existía la curiosidad de conocer un poquito más a la otra persona.\n\nPoco a poco comenzaron a aparecer pequeños detalles: una forma particular de hablar, una ocurrencia inesperada, una respuesta que provocaba una sonrisa o una conversación que se alargaba más de lo previsto.\n\nRecuerdo con mucho cariño cada desvelada, cada plática y realmente cualquier interacción contigo.\n\nMe enamoraste de una manera sin igual. Me enamoré de ti, de tu inteligencia, de tu sinceridad, de tu forma de amar. Te amo, y te amo tanto, con todas tus virtudes y defectos. ♥️\n\nY así, casi sin darnos cuenta, empezó a escribirse el primer capítulo.`},
+      {title:'Capítulo II — Los pequeños detalles',text:`Con el paso del tiempo, incluso ahora, sigo aprendiendo que una historia no se construye únicamente con momentos extraordinarios.\n\nTambién está hecha de cosas pequeñas: las conversaciones sin motivo, las bromas que solamente nosotros entendemos, las respuestas inesperadas y esos detalles que quizá parecen insignificantes para cualquiera, pero que terminan teniendo un significado especial.\n\nEmpecé a descubrir más de ti: tus gustos, tus ocurrencias, las cosas que te hacen feliz y esas pequeñas particularidades que te hacen ser tú.\n\nPequeños detalles que tal vez ni tú notas, como cuando sonríes o te ríes, o cada sonidito que haces cuando te sientes muy feliz o emocionada. ♥️\n\nNo necesito que cada día sea perfecto para disfrutar de cada momento.\n\nA veces, lo más bonito de una historia está precisamente en sus detalles más sencillos. ♥️`},
+      {title:'Capítulo III — Lo que hemos construido',text:`Llegó un momento en el que todas esas pequeñas piezas dejaron de parecer momentos separados.\n\nCada conversación, cada sorpresa, cada detalle, cada risa y cada recuerdo comenzaron a formar parte de algo mucho más grande. ♥️\n\nHubo preguntas que nos permitieron conocernos mejor, momentos e incluso discusiones. También hubo planes que comenzaron a tomar forma y cosas que quizá todavía nos faltan por hacer, pero estoy seguro de que ya tienen un espacio reservado en nuestra historia. ♥️\n\nPorque no todo tiene que ser perfecto para ser importante. Cada momento, incluso aquellos en los que no pensamos igual, forma parte de lo que hemos construido.\n\nY si algo he aprendido durante este tiempo, es que quiero seguir conociéndote, aprendiendo de ti y descubriendo todas esas pequeñas partes de tu mundo que todavía me faltan por conocer.`},
+      {title:'Capítulo IV — Lo que todavía nos espera',text:`Este es el último capítulo. Todo lo que hice lo construí para llegar a este momento: todos esos pequeños detalles y sorpresitas, todo para conducir a esta página.\n\nPero que sea la última página no significa que sea el final de nuestra historia. Aún hay mucho que escribir, que descubrir y vivir: lugares por conocer, películas por ver, nuevas conversaciones por tener y recuerdos y experiencias que ni siquiera imaginamos todavía. ♥️\n\nQuizá dentro de un tiempo volvamos a mirar estas páginas y encontremos detalles que hoy parecen pequeños o comunes, pero que entonces nos harán recordar cuánto hemos vivido. ♥️\n\nPor eso no quiero que este sea el final de nuestra historia.\n\nEs una invitación a seguir escribiéndola.\n\nPorque todavía quedan preguntas por responder, detalles por apreciar, lugares por descubrir y muchísimas páginas en blanco que quiero llenar a tu lado. ♥️\n\nY si pudiera elegir el título de nuestro siguiente capítulo, sería:\n\n«Todo lo bonito que nos falta vivir».\n\nEsta historia no necesita conocer su final para ser especial. Me basta con saber que aún podemos escribir muchas más páginas y bastantes capítulos más.\n\nSolo tú y yo. ♥️`}
+    ];
+    const questions=['¿Qué cita te gustaría que tuviéramos?','¿Qué lugar te gustaría conocer conmigo?','¿Qué película deberíamos ver juntos?','¿Qué tradición te gustaría que comenzáramos?','¿Qué actividad nueva te gustaría probar?','¿Qué recuerdo te gustaría crear?','¿Qué pequeño deseo te gustaría cumplir próximamente?'];
+    const clauses=[
+      ['Atención especial','Se establece el derecho de ambas partes a recibir atención, mensajes bonitos y detalles inesperados. Se reconoce que los pequeños gestos pueden tener un significado enorme.'],
+      ['Cumplidos obligatorios','Ambas partes podrán proporcionar cumplidos sinceros, incluso cuando la otra persona no sepa cómo responder. Se recomienda no limitar los cumplidos a ocasiones especiales.'],
+      ['Coqueteo autorizado','Queda permitido coquetear, mandar indirectas, hacer preguntas comprometedoras en sentido romántico y provocar sonrisas. Todo dentro de los límites de comodidad de ambas partes.'],
+      ['Citas pendientes','Ambas partes se comprometen a proponer y planear momentos especiales, desde una tarde de películas hasta una aventura improvisada.'],
+      ['Confidencialidad','Los secretos, pensamientos y sentimientos compartidos deberán tratarse con respeto, discreción y confianza.'],
+      ['Derecho a decir que no','Ninguna cláusula obliga a realizar algo que incomode a cualquiera de las partes. Ambas conservan el derecho de expresar sus límites, cambiar de opinión y rechazar cualquier propuesta sin presión.'],
+      ['Renovación','Este contrato podrá renovarse cada vez que ambas partes quieran continuar construyendo recuerdos, experiencias y momentos especiales.'],
+      ['Derechos musicales','Se reconoce el derecho de ambas partes a dedicar canciones, compartir descubrimientos musicales y apropiarse simbólicamente de canciones que les recuerden a la otra persona.'],
+      ['Miradas sospechosas','Las miradas bonitas, besos, abrazos y caricias podrán utilizarse como argumento para ganar discusiones tontas, provocar sonrisas o interrumpir conversaciones con exceso de amor.'],
+      ['Mensajes inesperados','Se permite enviar mensajes espontáneos, cumplidos y pequeñas sorpresas sin necesidad de una ocasión especial.'],
+      ['Recuerdos compartidos','Los recuerdos bonitos podrán mencionarse, repetirse y conservarse cuantas veces se desee. Ninguna de las partes podrá reclamar por recordar demasiado un momento especial.'],
+      ['Apodos exclusivos','Ambas partes podrán inventar y utilizar apodos especiales que tengan un significado propio y que sean del agrado de ambas.'],
+      ['Complicidad permanente','Se reconoce la importancia de escuchar, comprender, apoyar y compartir tanto los momentos divertidos como los difíciles.'],
+      ['Dosis extra de cariño','Cualquiera de las partes podrá solicitar una dosis adicional de cariño, atención o palabras bonitas. La otra persona podrá responder con un mensaje, audio o detalle especial cuando le sea posible.'],
+      ['Promesas de corazón','Las promesas deberán ser realistas, sinceras y realizadas con intención de cumplirse. Se prioriza la honestidad por encima de las promesas imposibles.'],
+      ['Futuro','Está explícitamente permitido amarse, desearse y gustarse mutuamente sin límite, casarse, divertirse, respetarse y vivir toda una vida juntos. Con 3 hijos, gatos, pugs y un pato. Esta cláusula se renueva de manera diaria con cada Te amo, con cada gesto y pensamiento bonito, hoy, mañana y siempre ❤️']
+    ];
+    const suggestions=['Se permite organizar una noche de películas.','Se reconoce el derecho a recibir mensajes bonitos inesperados.','Se permite compartir canciones dedicadas.','Se establece la obligación simbólica de crear nuevos recuerdos.','Se permite inventar nuevas tradiciones entre ambas partes.'];
+    const letter=`Este calendario tenía 24 días, pero nunca quise que fuera solamente una cuenta regresiva.\n\nQuería regalarte pequeños momentos, sorprenderte, conocerte un poquito más y encontrar nuevas formas de hacerte sonreír.\n\nCada sobre, cada pregunta, cada juego y cada mensaje tenía una pequeña intención: recordarte lo especial que eres para mí.\n\nHoy llegamos al final de este calendario, pero no significa que se terminen las sorpresas, los planes ni los recuerdos que todavía podemos crear.\n\nGracias por abrir cada día, por participar y por formar parte de esta pequeña historia.\n\nY si algo quiero que te lleves de estos 24 días, es esto:\n\nEl calendario termina aquí, pero nuestra historia todavía tiene muchas páginas en blanco.`;
+    let step=get('step','intro');
+    let chapter=0;
+    let accepted=get('accepted',[]);
+    let extras=get('extras',[]);
+    let sigData=get('signature','');
+    let signatureName=get('signatureName','Ariana Isabel Lucas García');
+    let started=get('started','');
+    const root=document.createElement('div');root.className='final-wrap';content.innerHTML='';content.appendChild(root);
+    function saveStep(v){step=v;put('step',v);}
+    function head(k,t,sub=''){return `<div class="final-kicker">DÍA 24 · ${k}</div><h2 class="final-title">${t}</h2>${sub?`<p class="final-sub">${sub}</p>`:''}`;}
+    function showIntro(){saveStep('intro');root.innerHTML=head('La llave del último día','La última página de nuestra historia','Ayer encontraste una llave. Hoy descubrirás qué puerta puede abrir. Durante 23 días has reunido pequeñas piezas de algo que todavía no conoces por completo.')+`<div class="final-door" id="finalDoor"><span class="final-key">🗝️</span></div><p class="final-sub">Una llave dorada. Una última puerta. Un capítulo que escribimos con cariño.</p><button class="final-btn" id="useKey">UTILIZAR LA LLAVE</button>`;root.querySelector('#useKey').onclick=()=>{const door=root.querySelector('#finalDoor');door.classList.add('opened');put('keyUsed',true);setTimeout(()=>{root.innerHTML=head('Bienvenida','Bienvenida al último capítulo','La puerta se ha abierto. Antes de mirar hacia lo que viene, quiero contarte nuestra historia.');root.insertAdjacentHTML('beforeend',`<button class="final-btn" id="beginBook">ABRIR NUESTRA HISTORIA</button>`);root.querySelector('#beginBook').onclick=showBook;},950);};}
+    function showBook(){saveStep('book');chapter=0;drawChapter();}
+    function drawChapter(){const c=chapters[chapter];root.innerHTML=head('Nuestra historia','Un libro escrito para ti','Pasa cada página sin prisa. Hay cosas que quería decirte y que merecen leerse con calma.')+`<div class="final-book"><div class="final-kicker">NUESTRA HISTORIA</div><h3>${c.title}</h3><p>${esc(c.text)}</p><div class="final-page-number">Página ${chapter+1} de 4 · Ariana & Yurem</div></div><div class="final-dots">${chapters.map((_,i)=>`<span class="final-dot ${i===chapter?'active':''}"></span>`).join('')}</div><div class="final-book-nav"><button class="final-btn-secondary" id="prevPage" ${chapter===0?'disabled':''}>← Página anterior</button><button class="final-btn" id="nextPage">${chapter===3?'TERMINAR EL LIBRO':'PASAR PÁGINA →'}</button></div>`;root.querySelector('#prevPage').onclick=()=>{if(chapter>0){chapter--;drawChapter();}};root.querySelector('#nextPage').onclick=()=>{if(chapter<3){chapter++;drawChapter();}else showStoryEnd();};}
+    function showStoryEnd(){saveStep('storyEnd');root.innerHTML=head('El siguiente capítulo','Todo lo bonito que nos falta vivir','Esta historia no necesita conocer su final para ser especial.')+`<div class="final-book"><h3>Solo tú y yo. ♥️</h3><p>Y todavía quedan muchísimas páginas en blanco que quiero llenar a tu lado.</p></div><button class="final-btn" id="toFuture">CONTINUAR</button>`;root.querySelector('#toFuture').onclick=showFuture;}
+    function getDay23(){let found=[];['adviento_dia23_buzon','dia23_respuestas','buzon_dia23','adviento_buzon_2026','adviento_dia23_'].forEach(k=>{let v=loadJSON(k,null);if(v&&typeof v==='object'&&Object.keys(v).length)found.push(v);});return found;}
+    function showFuture(){saveStep('future');let answers=get('futureAnswers',{});const old=getDay23();root.innerHTML=head('Las páginas que todavía nos faltan','Nuestro futuro','Estas páginas están en blanco porque todavía tenemos muchas cosas por vivir.')+questions.map((q,i)=>`<div class="final-question"><label>${i+1}. ${q}</label><textarea rows="2" data-q="${i}" placeholder="Escribe aquí tu respuesta…">${esc(answers[i]||'')}</textarea></div>`).join('')+`<div class="final-question"><label>Una respuesta que quieras agregar</label><textarea rows="3" id="futureExtra" placeholder="Lo que tú quieras escribir…">${esc(answers.extra||'')}</textarea></div>`+(old.length?`<div class="final-panel"><h3>Recuerdos del buzón del día 23</h3><p class="final-small">Encontré información guardada del día 23. Se mostrará tal como fue guardada, sin inventar respuestas.</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font: .82rem 'Quicksand';">${esc(JSON.stringify(old,null,2))}</pre></div>`:'<p class="final-small">Las respuestas del día 23 aparecerán aquí si están guardadas en este mismo navegador.</p>')+`<button class="final-btn" id="saveFuture">GUARDAR Y CONTINUAR</button>`;root.querySelector('#saveFuture').onclick=()=>{const a={};root.querySelectorAll('[data-q]').forEach(el=>a[el.dataset.q]=el.value.trim());a.extra=root.querySelector('#futureExtra').value.trim();put('futureAnswers',a);showContractIntro();};}
+    function showContractIntro(){saveStep('contractIntro');root.innerHTML=head('Una promesa','Contrato oficial de complicidad','Tienes un documento especial pendiente de revisión.')+`<div class="final-book" style="text-align:center"><div style="font-size:4rem">✉️</div><div style="font-size:2rem;color:#b68c4a">❤️</div><p style="text-align:center">Documento número 024<br>Sellado especialmente para Ariana</p></div><button class="final-btn" id="openContract">ABRIR DOCUMENTO</button>`;root.querySelector('#openContract').onclick=()=>{if(!started){started=new Date().toISOString();put('started',started);}showContract();};}
+    function showContract(){saveStep('contract');const done=clauses.filter((_,i)=>accepted.includes(i)).length;root.innerHTML=head('Documento 024','Contrato oficial de complicidad','Acuerdo especial de cariño, confianza y momentos compartidos.')+`<div class="final-contract"><div class="final-panel"><p><b>Primera parte:</b> Yurem Guzmán<br><b>Segunda parte:</b> Ariana Isabel Lucas García</p><p>Ambas partes acuerdan establecer el siguiente contrato, bajo los términos de cariño, confianza, respeto y complicidad, reconociendo que los mejores momentos se construyen entre dos personas que desean compartirlos.</p><div class="final-progress"><span style="width:${done/16*100}%"></span></div><p class="final-small">${done} de 16 cláusulas obligatorias aceptadas.</p></div>${clauses.map((c,i)=>`<div class="final-clause"><h4>CLÁUSULA ${String(i+1).padStart(2,'0')} — ${esc(c[0])}</h4><p>${esc(c[1])}</p><label class="final-check"><input type="checkbox" data-clause="${i}" ${accepted.includes(i)?'checked':''}> He leído y acepto esta cláusula voluntariamente.</label></div>`).join('')}<div class="final-panel"><h3>ARTÍCULOS ADICIONALES: TU TURNO DE DECIDIR</h3><p class="final-small">Puedes agregar hasta tres cláusulas propias. También puedes elegir una sugerencia.</p><div>${suggestions.map((x,i)=>`<button class="final-btn-secondary" data-suggest="${i}">${esc(x)}</button>`).join('')}</div><div id="extrasList">${extras.map((x,i)=>`<div class="final-clause"><input class="final-field" data-extra-title="${i}" placeholder="Título" value="${esc(x.title)}"><textarea class="final-field" data-extra-body="${i}" rows="2" placeholder="Contenido">${esc(x.body)}</textarea><label class="final-check"><input type="checkbox" data-extra-accept="${i}" ${x.accepted?'checked':''}> Acepto esta cláusula adicional</label><button class="final-btn-secondary" data-extra-delete="${i}">Eliminar</button></div>`).join('')}</div>${extras.length<3?`<button class="final-btn-secondary" id="addExtra">+ AGREGAR CLÁUSULA</button>`:''}</div><div class="final-panel"><h3>ARTÍCULO FINAL — EL VERDADERO ACUERDO</h3><p>Este documento no busca establecer obligaciones ni imponer condiciones. Representa una pequeña promesa de complicidad, respeto, cariño, lealtad y ganas de seguir compartiendo momentos. Porque no se trata de tener una relación perfecta, sino de construir algo bonito entre los dos, de superarnos y superar cualquier adversidad,en las buenas,en las malas y en las peores, Solo tu y yo ❤️</p><p style="text-align:center;color:#a45b78;font-weight:700">«No prometemos perfección, prometemos amor y el deseo de crecer juntos ❤️»</p></div></div><button class="final-btn" id="toSign" ${done!==16?'disabled':''}>CONTINUAR A LA FIRMA</button>`;
+      root.querySelectorAll('[data-clause]').forEach(el=>el.onchange=()=>{const i=+el.dataset.clause;accepted=el.checked?[...new Set([...accepted,i])]:accepted.filter(x=>x!==i);put('accepted',accepted);showContract();});
+      root.querySelectorAll('[data-suggest]').forEach(el=>el.onclick=()=>{if(extras.length>=3)return;extras.push({title:'Cláusula adicional',body:suggestions[+el.dataset.suggest],accepted:false});put('extras',extras);showContract();});
+      const add=root.querySelector('#addExtra');if(add)add.onclick=()=>{if(extras.length<3){extras.push({title:'',body:'',accepted:false});put('extras',extras);showContract();}};
+      root.querySelectorAll('[data-extra-title],[data-extra-body],[data-extra-accept]').forEach(el=>el.onchange=()=>{const i=+(el.dataset.extraTitle??el.dataset.extraBody??el.dataset.extraAccept);if(el.dataset.extraTitle!==undefined)extras[i].title=el.value;if(el.dataset.extraBody!==undefined)extras[i].body=el.value;if(el.dataset.extraAccept!==undefined)extras[i].accepted=el.checked;put('extras',extras);});
+      root.querySelectorAll('[data-extra-delete]').forEach(el=>el.onclick=()=>{extras.splice(+el.dataset.extraDelete,1);put('extras',extras);showContract();});
+      root.querySelector('#toSign').onclick=showSign;
+    }
+    function showSign(){saveStep('sign');root.innerHTML=head('Firma y validación','Tu firma','Firma solamente si has leído el documento y deseas aceptar este acuerdo simbólico.')+`<div class="final-panel"><label>Nombre completo</label><input id="signName" class="final-field" value="${esc(signatureName)}"><div class="final-sign-wrap"><p class="final-small">Dibuja tu firma con el dedo o el ratón.</p><canvas id="finalSignature"></canvas><button class="final-btn-secondary" id="clearSignature">BORRAR FIRMA</button></div><label class="final-check"><input type="checkbox" id="signConfirm"> He leído el contrato y deseo firmarlo voluntariamente.</label></div><button class="final-btn" id="signNow">FIRMAR CONTRATO</button>`;
+      const canvas=root.querySelector('#finalSignature'),ctx=canvas.getContext('2d');let drawing=false,hasInk=!!sigData;function resize(){const rect=canvas.getBoundingClientRect(),ratio=window.devicePixelRatio||1;canvas.width=rect.width*ratio;canvas.height=rect.height*ratio;ctx.scale(ratio,ratio);ctx.strokeStyle='#8d3e63';ctx.lineWidth=2.4;ctx.lineCap='round';ctx.lineJoin='round';if(sigData){const im=new Image();im.onload=()=>ctx.drawImage(im,0,0,rect.width,rect.height);im.src=sigData;}}resize();const point=e=>{const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};};canvas.onpointerdown=e=>{drawing=true;canvas.setPointerCapture(e.pointerId);const p=point(e);ctx.beginPath();ctx.moveTo(p.x,p.y);};canvas.onpointermove=e=>{if(!drawing)return;const p=point(e);ctx.lineTo(p.x,p.y);ctx.stroke();hasInk=true;};canvas.onpointerup=canvas.onpointercancel=()=>{drawing=false;};root.querySelector('#clearSignature').onclick=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);sigData='';hasInk=false;};root.querySelector('#signNow').onclick=()=>{if(!root.querySelector('#signConfirm').checked){alert('Marca la confirmación voluntaria para continuar.');return;}if(!hasInk){alert('Primero dibuja tu firma.');return;}signatureName=root.querySelector('#signName').value.trim();if(!signatureName){alert('Escribe tu nombre.');return;}sigData=canvas.toDataURL('image/png');put('signature',sigData);put('signatureName',signatureName);put('signedAt',new Date().toISOString());put('signed',true);showSigned();};}
+    function showSigned(){saveStep('signed');root.innerHTML=head('Acuerdo firmado','Aprobado ❤️','La firma quedó guardada en este navegador.')+`<div class="final-book" style="text-align:center"><div style="font-size:4rem">💗</div><h3>CONTRATO OFICIAL DE COMPLICIDAD</h3><p style="text-align:center">Yurem Guzmán<br>y<br>${esc(signatureName)}</p>${sigData?`<img src="${sigData}" alt="Firma guardada" style="max-width:100%;height:100px;object-fit:contain">`:''}<p style="text-align:center">${new Date(get('signedAt',new Date().toISOString())).toLocaleString('es-MX')}</p><div class="final-kicker">✦ APROBADO ✦</div></div><button class="final-btn" id="toShow">CONTINUAR AL ESPECTÁCULO FINAL</button>`;root.querySelector('#toShow').onclick=showFinalShow;}
+    function showFinalShow(){saveStep('show');root.innerHTML=head('Nuestro gran final','Un momento para recordar','La última sorpresa de este calendario.')+`<div class="final-stage" id="finalStage"><span class="final-firework">✨</span><span class="final-firework">🎆</span><span class="final-firework">✨</span><span class="final-firework">🎇</span><div class="stage-message" id="stageMessage">Ariana & Yurem</div><div class="stage-heart" id="stageHeart" style="display:none">❤️</div></div><div><button class="final-btn-secondary" id="replayShow">REPETIR ESPECTÁCULO</button><button class="final-btn" id="showLetter">VER LA CARTA FINAL</button></div><div class="final-panel"><label class="final-check"><input type="checkbox" id="musicToggle"> Activar melodía instrumental original</label><label class="final-small">Volumen <input id="musicVolume" type="range" min="0" max="100" value="35" style="width:100%"></label></div><p class="final-small">La melodía se genera en el navegador; no requiere archivos de música externos.</p>`;let timer=null;let audioCtx=null,musicTimer=null,musicOn=false,volume=.35,noteIndex=0;const notes=[523.25,659.25,783.99,659.25,587.33,698.46,783.99,880];function note(){if(!audioCtx||!musicOn)return;const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='sine';osc.frequency.value=notes[noteIndex++%notes.length];gain.gain.setValueAtTime(0,audioCtx.currentTime);gain.gain.linearRampToValueAtTime(volume*.12,audioCtx.currentTime+.12);gain.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.72);osc.connect(gain);gain.connect(audioCtx.destination);osc.start();osc.stop(audioCtx.currentTime+.75);}function setMusic(on){musicOn=on;if(on){const AC=window.AudioContext||window.webkitAudioContext;if(!AC){root.querySelector('#musicToggle').checked=false;return;}audioCtx=audioCtx||new AC();audioCtx.resume();note();musicTimer=setInterval(note,850);}else{clearInterval(musicTimer);if(audioCtx)audioCtx.suspend();}}root.querySelector('#musicToggle').onchange=e=>setMusic(e.target.checked);root.querySelector('#musicVolume').oninput=e=>{volume=Number(e.target.value)/100;};function play(){let i=0;const day23Memory=loadJSON('adviento_dia23_buzon',{});const memories=[DIAS[0]?.text,DIAS[13]?.text,DIAS[16]?.message,DIAS[20]?.tabs?.[1]?.text,day23Memory.wish,day23Memory.plan,day23Memory.message].filter(v=>typeof v==='string'&&v.trim()).map(v=>v.replace(/\s+/g,' ').slice(0,105));const msgs=['Ariana & Yurem',...memories.slice(0,4),'Solo tú y yo. ❤️'];const el=root.querySelector('#stageMessage'),heart=root.querySelector('#stageHeart');heart.style.display='none';el.textContent=msgs[0];if(timer)clearInterval(timer);timer=setInterval(()=>{i++;if(i>=msgs.length){clearInterval(timer);el.textContent='';heart.style.display='block';put('showPlayed',true);return;}el.textContent=msgs[i];},6500);}play();root.querySelector('#replayShow').onclick=play;root.querySelector('#showLetter').onclick=()=>{setMusic(false);showLetter();};}
+    function showLetter(){saveStep('letter');const custom=get('letterText',letter);root.innerHTML=head('La última página','Una carta para ti','Hay palabras que merecen quedarse un momento más.')+`<div class="final-letter"><p id="letterReveal"></p><p style="text-align:right;font-family:'Pacifico',cursive;color:#a45b78">Con todo mi cariño,<br>Yurem ❤️</p><p class="final-small" style="text-align:right">${new Date().toLocaleDateString('es-MX')}</p></div><button class="final-btn-secondary" id="editLetter">EDITAR TEXTO</button><button class="final-btn" id="toEnd">LLEGAR AL CIERRE</button>`;const el=root.querySelector('#letterReveal');let i=0;const interval=setInterval(()=>{if(!el.isConnected){clearInterval(interval);return;}el.textContent=custom.slice(0,++i);if(i>=custom.length)clearInterval(interval);},18);root.querySelector('#editLetter').onclick=()=>{root.innerHTML=head('Tu carta','Personalizar la última página','Puedes editar el texto antes de guardarlo.')+`<textarea id="letterEdit" class="final-field" rows="14">${esc(custom)}</textarea><button class="final-btn" id="saveLetter">GUARDAR CARTA</button>`;root.querySelector('#saveLetter').onclick=()=>{put('letterText',root.querySelector('#letterEdit').value);showLetter();};};root.querySelector('#toEnd').onclick=showEnd;}
+    function showEnd(){saveStep('end');put('completedAt',new Date().toISOString());root.innerHTML=head('El calendario termina aquí','24 días, 24 sorpresas y un montón de páginas por escribir','Gracias por formar parte de esta pequeña aventura.')+`<div class="final-stage"><span class="final-firework">✨</span><span class="final-firework">🎆</span><span class="final-firework">✨</span><div class="stage-heart">❤️</div><div class="stage-message">Ariana & Yurem</div></div><div class="final-book"><h3>Solo tú y yo. ♥️</h3><p style="text-align:center">La historia todavía tiene muchas páginas en blanco.</p></div><button class="final-btn-secondary" id="againBook">VOLVER A LEER NUESTRA HISTORIA</button><button class="final-btn-secondary" id="againShow">REPETIR EL ESPECTÁCULO</button><button class="final-btn-secondary" id="againLetter">VOLVER A LEER LA CARTA</button><button class="final-btn" id="privatePanel">PANEL PRIVADO DE YUREM</button>`;root.querySelector('#againBook').onclick=showBook;root.querySelector('#againShow').onclick=showFinalShow;root.querySelector('#againLetter').onclick=showLetter;root.querySelector('#privatePanel').onclick=showPanel;}
+    function showPanel(){saveStep('panel');const future=get('futureAnswers',{});const openedDays=[...opened].filter(x=>typeof x==='number');root.innerHTML=head('Panel local','Administración privada','Los datos se consultan en este mismo navegador y dispositivo. No hay cuenta ni sincronización entre teléfonos.')+`<div class="final-panel"><h3>Actividad del calendario</h3><p>Días abiertos: ${openedDays.length} de 24<br>Días registrados: ${esc(openedDays.sort((a,b)=>a-b).join(', ')||'Ninguno')}<br>Fechas de apertura: ${esc(JSON.stringify(loadJSON('adviento_opened_at_' + YEAR, {})))}</p><h3>Actividad del día 24</h3><p>Llave utilizada: ${get('keyUsed',false)?'Sí':'No'}<br>Contrato iniciado: ${esc(started||'No iniciado')}<br>Cláusulas obligatorias aceptadas: ${accepted.length}/16<br>Firma guardada: ${get('signed',false)?'Sí':'No'}<br>Fecha de firma: ${esc(get('signedAt','No firmada'))}<br>Espectáculo reproducido: ${get('showPlayed',false)?'Sí':'No'}<br>Finalización: ${esc(get('completedAt','Pendiente'))}</p><h3>Buzón del día 23</h3><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font: .82rem 'Quicksand'">${esc(JSON.stringify(getDay23(),null,2))}</pre><h3>Respuestas del futuro</h3>${questions.map((q,i)=>`<p><b>${esc(q)}</b><br>${esc(future[i]||'Sin respuesta')}</p>`).join('')}<p><b>Respuesta adicional:</b><br>${esc(future.extra||'Sin respuesta')}</p><h3>Cláusulas adicionales</h3>${extras.map(x=>`<p><b>${esc(x.title)}</b><br>${esc(x.body)}<br>Aceptada: ${x.accepted?'Sí':'No'}</p>`).join('')||'<p>Sin cláusulas adicionales.</p>'}<h3>Firma</h3><p>${esc(signatureName)} · ${get('signed',false)?'Firmado':'Pendiente'}</p>${sigData?`<img src="${sigData}" alt="Firma" style="max-width:100%;height:100px;object-fit:contain">`:''}</div><button class="final-btn" id="backFinal">VOLVER AL CIERRE</button>`;root.querySelector('#backFinal').onclick=showEnd;}
+    // Recuperación de estado: la llave se presenta como continuidad narrativa del día 23.
+    if(step==='book')showBook();else if(step==='storyEnd')showStoryEnd();else if(step==='future')showFuture();else if(step==='contractIntro')showContractIntro();else if(step==='contract')showContract();else if(step==='sign')showSign();else if(step==='signed')showSigned();else if(step==='show')showFinalShow();else if(step==='letter')showLetter();else if(step==='end')showEnd();else if(step==='panel')showPanel();else showIntro();
+  }
+
+  function renderXmas(dia, d){
+    modalContent.classList.add('xmas-mode');
+
+    let html = `<div class="xmas-content">`;
+    html += `<h2 class="bday-title">🎄 Feliz Navidad 🎄</h2>`;
+    html += `<div style="text-align:center;font-size:3.2rem;margin:12px 0;animation:cakeBounce 2s ease-in-out infinite;">🎁</div>`;
+    html += `<div class="nota" style="background:rgba(255,255,255,.88);border-color:#e7c78c;">`;
+    html += `<p style="line-height:1.85;">${(d.text||'').replace(/\n/g,'<br>')}</p>`;
+    html += `</div>`;
+    if (d.signature) html += `<p class="sig" style="color:#b8860b;font-weight:700;text-align:center;">${d.signature}</p>`;
+    html += `</div>`;
+    content.innerHTML = html;
+
+    const snowDiv = document.createElement('div');
+    snowDiv.id = 'xmas-snow';
+    modalContent.appendChild(snowDiv);
+
+    for (let i = 0; i < 30; i++){
+      const flake = document.createElement('div');
+      flake.style.cssText = `position:absolute;left:${Math.random()*100}%;top:-10px;width:${4+Math.random()*6}px;height:${4+Math.random()*6}px;background:#fff;border-radius:50%;opacity:.85;pointer-events:none;`;
+      snowDiv.appendChild(flake);
+      const dur = 3000 + Math.random()*4000;
+      flake.animate([
+        { transform: 'translate(0,0)', opacity: .85 },
+        { transform: `translate(${(Math.random()-0.5)*100}px, ${modalContent.offsetHeight + 100}px)`, opacity: 0 }
+      ], { duration: dur, iterations: Infinity, delay: Math.random()*2000 });
+    }
+
+    for (let i = 0; i < 15; i++){
+      const star = document.createElement('div');
+      star.textContent = '⭐';
+      star.style.cssText = `position:absolute;left:${Math.random()*100}%;top:${Math.random()*100}%;font-size:${8+Math.random()*8}px;opacity:${0.3+Math.random()*0.5};pointer-events:none;animation:sparkleFloat ${2+Math.random()*2}s ease-in-out infinite;animation-delay:${Math.random()*2}s;`;
+      snowDiv.appendChild(star);
+    }
+
+    setTimeout(() => launchChristmasConfetti(), 400);
+  }
+
+  function launchConfetti(){
+    const colors = ['#ff4f8b','#ff8fab','#ffb6c1','#fff','#ffd700','#ff69b4'];
+    for (let i = 0; i < 40; i++){
+      const p = document.createElement('div');
+      p.className = 'confetti-piece';
+      p.style.background = colors[i % colors.length];
+      p.style.left = (Math.random()*100) + 'vw';
+      p.style.top = '-20px';
+      p.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      document.body.appendChild(p);
+      const dur = 2500 + Math.random()*2000;
+      const dx = (Math.random() - 0.5) * 200;
+      p.animate([
+        { transform: 'translate(0,0) rotate(0deg)', opacity: 1 },
+        { transform: `translate(${dx}px, ${window.innerHeight + 100}px) rotate(${Math.random()*720}deg)`, opacity: 0 }
+      ], { duration: dur, easing: 'cubic-bezier(.3,.6,.6,1)' })
+       .onfinish = () => p.remove();
+    }
+  }
+
+  function launchChristmasConfetti(){
+    const colors = ['#ff4f8b','#e7c78c','#fff','#d6336c','#ffd700','#2ecc71','#e74c3c'];
+    for (let i = 0; i < 50; i++){
+      const p = document.createElement('div');
+      p.className = 'confetti-piece';
+      p.style.background = colors[i % colors.length];
+      p.style.left = (Math.random()*100) + 'vw';
+      p.style.top = '-20px';
+      p.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      if (Math.random() > 0.7) p.style.width = '6px';
+      if (Math.random() > 0.7) p.style.height = '10px';
+      document.body.appendChild(p);
+      const dur = 3000 + Math.random()*2000;
+      const dx = (Math.random() - 0.5) * 200;
+      p.animate([
+        { transform: 'translate(0,0) rotate(0deg)', opacity: 1 },
+        { transform: `translate(${dx}px, ${window.innerHeight + 100}px) rotate(${Math.random()*720}deg)`, opacity: 0 }
+      ], { duration: dur, easing: 'cubic-bezier(.3,.6,.6,1)' })
+       .onfinish = () => p.remove();
+    }
+  }
+
+  
+function renderBuzon(dia,d){
+  const KEY='adviento_dia23_buzon_completo_'+YEAR;
+  const defaults={stage:0,tab:'planes',plans:{},promises:{},wishes:{},opened:[],own:[]};
+  let st={...defaults,...loadJSON(KEY,defaults)};
+  const plans=['Tener una cita especial','Ver una película juntos','Salir a conocer un lugar nuevo','Hacer una tarde de juegos','Escuchar música y compartir canciones','Tener una conversación sin distracciones','Crear una tradición propia'];
+  const letters=[
+    'Eres tan perfecta, mi corazón te pertenece a ti princesa ❤️',
+    'Me encanta lo linda que eres,siempre buscas hacerme sentir mejor y lo logras ❤️',
+    'Agradezco tu compañía,la oportunidad de seguir formando parte de tu vida y todo el amor que me has dado sin importar la situación ❤️',
+    'Aunque soy inseguro y celoso la verdad es que confío ciegamente en ti, se que nunca harías nada malo y es algo que me gusta demasiado de ti ❤️',
+    'Me gusta verte,besarte y tocarte,eres perfecta y maravillosa, eres toda mi vida,el amor de mi vida ❤️'
+  ];
+  const promises=['Seguir creando recuerdos','Escucharnos y apoyarnos','Planear una cita especial','Compartir nuevas experiencias','Mantener una comunicación honesta','Dedicar tiempo a los pequeños detalles'];
+  const wishes=['¿Qué actividad te gustaría hacer conmigo?','¿Qué lugar te gustaría conocer?','¿Qué pequeño detalle te gustaría recibir?','¿Qué tradición te gustaría que tuviéramos?','¿Qué experiencia te gustaría compartir?','¿Qué sorpresa te gustaría que preparara algún día?'];
+  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const save=()=>saveJSON(KEY,st);
+  const stage=n=>{st.stage=n;save();draw();};
+  function draw(){
+    let h=`<div class="mb-shell"><div class="mb-night"><span>☾</span><small>✦　·　✧　·　✦</small></div>`;
+    if(st.stage===0){
+      h+=`<div class="mb-intro"><div style="font-size:4rem">📮</div><h2>Día 23 · El buzón</h2><p>Parece que hemos acumulado demasiadas cosas pendientes...</p><button class="btn" id="mbOpen">ABRIR EL BUZÓN</button></div>`;
+    }else if(st.stage===1){
+      h+=`<h2>El buzón 💌</h2><div class="mb-tabs">${['planes','decirte','promesas','deseos'].map(t=>`<button data-tab="${t}" class="${st.tab===t?'on':''}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div>`;
+      if(st.tab==='planes'){
+        h+=`<p class="mb-hint">Marca lo que te gustaría, lo que queda pendiente o propón otra idea.</p>`;
+        plans.forEach((v,i)=>{let a=st.plans[i]||{};h+=`<div class="mb-card"><b>${i+1}. ${v}</b><select data-plan="${i}"><option value="">Selecciona…</option>${['Me gustaría','Pendiente','Proponer otra'].map(x=>`<option ${a.status===x?'selected':''}>${x}</option>`).join('')}</select><input data-plan-note="${i}" placeholder="Tu propuesta (opcional)" value="${esc(a.note||'')}"></div>`;});
+      }else if(st.tab==='decirte'){
+        h+=`<p class="mb-hint">Abre cada sobre para descubrir el mensaje.</p>`;
+        letters.forEach((v,i)=>{let o=st.opened.includes(i);h+=`<button class="mb-letter" data-letter="${i}">${o?'💌 Sobre abierto':'✉️ Sobre '+(i+1)}${o?`<span>${v}</span>`:''}</button>`;});
+      }else if(st.tab==='promesas'){
+        h+=`<p class="mb-hint">¿Aceptas, lo dejamos pendiente o quieres proponer otra cosa?</p>`;
+        promises.forEach((v,i)=>h+=`<div class="mb-card"><b>${i+1}. ${v}</b><select data-promise="${i}"><option value="">Selecciona…</option>${['Acepto','Pendiente','Proponer otra'].map(x=>`<option ${st.promises[i]===x?'selected':''}>${x}</option>`).join('')}</select></div>`);
+      }else{
+        wishes.forEach((v,i)=>h+=`<div class="mb-card"><label>${v}</label><textarea data-wish="${i}" rows="2" placeholder="Escribe aquí…">${esc(st.wishes[i]||'')}</textarea></div>`);
+      }
+      h+=`<div class="mb-nav"><button class="btn secondary" id="mbBack">Volver</button><button class="btn" id="mbOwn">TU TURNO →</button></div>`;
+    }else if(st.stage===2){
+      h+=`<h2>Tu turno ✍️</h2><p class="mb-hint">Hasta cinco pendientes propios: título, descripción, categoría y estado.</p>`;
+      st.own.forEach((v,i)=>h+=`<div class="mb-card"><b>Pendiente ${i+1}</b><input data-own-title="${i}" placeholder="Título" value="${esc(v.title)}"><textarea data-own-desc="${i}" rows="2" placeholder="Descripción">${esc(v.description)}</textarea><select data-own-cat="${i}">${['Plan','Promesa','Deseo','Otro'].map(x=>`<option ${v.category===x?'selected':''}>${x}</option>`).join('')}</select><select data-own-state="${i}">${['Pendiente','Propuesto','Completado'].map(x=>`<option ${v.status===x?'selected':''}>${x}</option>`).join('')}</select><button class="btn secondary" data-remove="${i}">Eliminar</button></div>`);
+      h+=`<button class="btn secondary" id="mbAdd" ${st.own.length>=5?'disabled':''}>＋ Añadir pendiente (${st.own.length}/5)</button><div class="mb-nav"><button class="btn secondary" id="mbOwnBack">← Volver</button><button class="btn" id="mbSummary">VER RESUMEN →</button></div>`;
+    }else if(st.stage===3){
+      h+=`<h2>Resumen del buzón 📋</h2><div class="mb-stats"><div><b>${Object.values(st.plans).filter(x=>x.status).length}/7</b>Planes marcados</div><div><b>${st.opened.length}/5</b>Sobres abiertos</div><div><b>${Object.values(st.promises).filter(Boolean).length}/6</b>Promesas revisadas</div><div><b>${Object.values(st.wishes).filter(x=>String(x).trim()).length}/6</b>Deseos respondidos</div><div><b>${st.own.length}/5</b>Pendientes propios</div></div><p class="mb-hint">Tus respuestas se guardan en este dispositivo.</p><div class="mb-nav"><button class="btn secondary" id="mbReview">← Revisar</button><button class="btn" id="mbFinish">TERMINAR DE REVISAR EL BUZÓN</button></div>`;
+    }else{
+      h+=`<div class="mb-key"><div style="font-size:3rem">✉️</div><div class="mb-gold">🗝️</div><h2>LLAVE 24</h2><p>Guarda esta llave. Mañana descubrirás qué puerta puede abrir.</p><button class="btn" id="mbSend">Enviar todo a mi amor 💌</button><p class="mb-hint">Se descargará un archivo con tus respuestas para que puedas compartirlo.</p></div>`;
+    }
+    h+='</div>';content.innerHTML=h;
+    if(st.stage===0)content.querySelector('#mbOpen').onclick=()=>stage(1);
+    if(st.stage===1){
+      content.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{st.tab=b.dataset.tab;save();draw();});
+      content.querySelectorAll('[data-plan]').forEach(e=>e.onchange=()=>{let i=e.dataset.plan;st.plans[i]={...(st.plans[i]||{}),status:e.value};save();});
+      content.querySelectorAll('[data-plan-note]').forEach(e=>e.oninput=()=>{let i=e.dataset.planNote;st.plans[i]={...(st.plans[i]||{}),note:e.value};save();});
+      content.querySelectorAll('[data-letter]').forEach(e=>e.onclick=()=>{let i=+e.dataset.letter;if(!st.opened.includes(i))st.opened.push(i);save();draw();});
+      content.querySelectorAll('[data-promise]').forEach(e=>e.onchange=()=>{st.promises[e.dataset.promise]=e.value;save();});
+      content.querySelectorAll('[data-wish]').forEach(e=>e.oninput=()=>{st.wishes[e.dataset.wish]=e.value;save();});
+      content.querySelector('#mbBack').onclick=()=>stage(0);content.querySelector('#mbOwn').onclick=()=>stage(2);
+    }
+    if(st.stage===2){
+      content.querySelectorAll('[data-own-title]').forEach(e=>e.oninput=()=>{st.own[+e.dataset.ownTitle].title=e.value;save();});
+      content.querySelectorAll('[data-own-desc]').forEach(e=>e.oninput=()=>{st.own[+e.dataset.ownDesc].description=e.value;save();});
+      content.querySelectorAll('[data-own-cat]').forEach(e=>e.onchange=()=>{st.own[+e.dataset.ownCat].category=e.value;save();});
+      content.querySelectorAll('[data-own-state]').forEach(e=>e.onchange=()=>{st.own[+e.dataset.ownState].status=e.value;save();});
+      content.querySelectorAll('[data-remove]').forEach(e=>e.onclick=()=>{st.own.splice(+e.dataset.remove,1);save();draw();});
+      content.querySelector('#mbAdd').onclick=()=>{if(st.own.length<5){st.own.push({title:'',description:'',category:'Plan',status:'Pendiente'});save();draw();}};
+      content.querySelector('#mbOwnBack').onclick=()=>stage(1);content.querySelector('#mbSummary').onclick=()=>stage(3);
+    }
+    if(st.stage===3){content.querySelector('#mbReview').onclick=()=>stage(1);content.querySelector('#mbFinish').onclick=()=>stage(4);}
+    if(st.stage===4)content.querySelector('#mbSend').onclick=()=>{
+      st.sentAt=new Date().toISOString();save();
+      const data={day:23,plans:st.plans,lettersOpened:st.opened.map(i=>letters[i]),promises:st.promises,wishes:st.wishes,own:st.own,key:24,sentAt:st.sentAt};
+      const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='buzon-dia-23-respuestas.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
+      content.querySelector('#mbSend').textContent='¡Buzón preparado! 💌';content.querySelector('#mbSend').disabled=true;
+    };
+  }
+  draw();
+}
+
+
+} /* fin initCalendar */
+</script>
+</body>
+</html>
